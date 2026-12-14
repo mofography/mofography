@@ -164,7 +164,7 @@ flowchart TB
 
 ```python
 import mofography as m
-print(m.__version__, m.__git_revision__)
+print(m.__version__)
 ```
 
 ---
@@ -173,7 +173,23 @@ print(m.__version__, m.__git_revision__)
 
 ## Install the library
 
-This repository is the **full Python package**. There is no PyPI wheel yet: you install dependencies, compile **`mgr_rust`** with [maturin](https://www.maturin.rs/) in **release** mode (important for speed on your CPU), then `pip install -e .`.
+### From PyPI (recommended)
+
+```bash
+pip install mofography      # or: uv add mofography
+```
+
+Prebuilt wheels include the compiled `mgr_rust` backend for Linux (x86_64, aarch64), macOS (Apple Silicon, Intel) and Windows (x64), so Rust is not needed.
+
+### Build from source (maximum speed on your CPU)
+
+Wheels target a generic baseline CPU. To compile `mgr_rust` for your exact machine, build from source with [maturin](https://www.maturin.rs/) in **release** mode:
+
+```bash
+RUSTFLAGS="-C target-cpu=native" pip install --no-binary mofography mofography
+```
+
+or use the clone-and-build steps below (installs dependencies, compiles `mgr_rust`, then `pip install -e .`).
 
 **Python:** 3.10–3.12 (3.11 recommended) · **Rust:** [rustup](https://rustup.rs/) · **OS:** Linux, macOS, Windows
 
@@ -233,7 +249,6 @@ After `git pull`, rebuild Rust: `cd mgr_rust && maturin develop --release`
 
 More detail: [docs/rust_backend_documentation.md](docs/rust_backend_documentation.md), [install guide](https://mofography.github.io/mofography/install.html).
 
-We do **not** ship prebuilt `mgr_rust` wheels per OS — local `--release` builds match your machine best.
 
 ---
 

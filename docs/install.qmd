@@ -6,7 +6,7 @@ code-fold: false
 eval: false
 ---
 
-This repository is the **full Python package**. There is no PyPI wheel yet: you install dependencies, compile `mgr_rust` with [maturin](https://www.maturin.rs/) in **release** mode (important for speed on your CPU), then `pip install -e .`.
+Install prebuilt wheels with `pip install mofography` (or `uv add mofography`). To build for your exact CPU, or to develop, install dependencies, compile `mgr_rust` with [maturin](https://www.maturin.rs/) in **release** mode (important for speed on your CPU), then `pip install -e .`.
 
 **Requirements:** Python 3.10–3.12 (3.11 recommended) · Rust via [rustup](https://rustup.rs/) · Linux, macOS, or Windows. NumPy 1.20 and the 2.x series are both supported; if you hit a deprecation or type-promotion warning, open an issue with your `numpy` version.
 

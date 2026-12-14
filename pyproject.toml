@@ -1,0 +1,38 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "mofography"
+# Bump this (and the git tag) together on release. The release workflow
+# refuses to publish if the tag does not match this value.
+version = "2026.12.14.1"
+description = "A powerful python package for the analysis, visualization, featurization and machine learning on molecular pores in nanoporous materials."
+readme = "README.md"
+license = { text = "BSD-3-Clause" }
+authors = [{ name = "Arun Gopalan", email = "arungopalan2020@u.northwestern.edu" }]
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "License :: OSI Approved :: BSD License",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+    "pymatgen", "ase", "dask", "dask-jobqueue", "networkx", "scikit-image", "tqdm",
+    "aiohttp", "sparse", "scikit-learn", "rich", "trimesh", "pyvista", "plotly",
+    "furl", "requests", "freud-analysis", "rdkit", "optuna", "kaleido", "nbformat",
+    "icecream", "numpy", "scipy", "pandas", "matplotlib", "pillow", "jinja2",
+    "more-itertools", "dijkstra3d", "pysmiles",
+]
+
+[project.urls]
+Homepage = "https://github.com/mofography/mofography"
+Documentation = "https://mofography.github.io/mofography/"
+
+[tool.maturin]
+manifest-path = "mgr_rust/Cargo.toml"
+module-name = "mgr_rust"
+python-packages = ["mofography"]
+profile = "release"
+include = [{ path = "LICENSE", format = "sdist" }]

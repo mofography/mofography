@@ -15,6 +15,7 @@
 set -euo pipefail
 
 MODE="uv-sandbox"
+PIP_CMD=()
 REPO_DIR=""
 REPO_URL="https://github.com/mofography/mofography.git"
 REF="master"
@@ -79,6 +80,7 @@ fi
 install_python_stack() {
   local pip_cmd=("$@")
   echo "Installing Python dependencies..."
+  PIP_CMD=("${pip_cmd[@]}")
   "${pip_cmd[@]}" install --upgrade pip maturin
   "${pip_cmd[@]}" install "${MOFO_DEPS[@]}"
 }
@@ -107,13 +109,10 @@ case "${MODE}" in
     ;;
 esac
 
-echo "Building mgr_rust (maturin develop --release)..."
-cd mgr_rust
-maturin develop --release
-cd ..
-
-echo "Installing mofography (editable)..."
-python -m pip install -e .
+# pyproject.toml uses maturin as the build backend, so this one step compiles
+# mgr_rust (release profile) and installs mofography in editable mode.
+echo "Building mgr_rust (release) and installing mofography (editable)..."
+"${PIP_CMD[@]}" install -e .
 
 echo ""
 echo "Done. Verify:"

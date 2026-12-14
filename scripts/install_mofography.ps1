@@ -29,10 +29,7 @@ if ($Mode -eq "venv") {
 python -m pip install --upgrade pip maturin
 python -m pip install $deps
 
-Push-Location mgr_rust
-maturin develop --release
-Pop-Location
-
+# pyproject.toml uses maturin as the build backend: this compiles mgr_rust (release) and installs mofography.
 python -m pip install -e .
 
 Write-Host "Verify: python -c `"import mgr_rust, mofography as m; print(m.__version__)`""

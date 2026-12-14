@@ -10,7 +10,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 # Bindings between Rust and Python (built against the stable ABI)
-pyo3 = { version = "0.20", features = ["extension-module", "abi3-py38"] }
+pyo3 = { version = "0.20", features = ["extension-module", "abi3-py310"] }
 # Safe wrappers around NumPy arrays – no extra feature flags needed
 numpy = "0.20"
 # N-dimensional array library used to reshape the linear output buffer.
