@@ -53,8 +53,8 @@ impl CellContraction {
             c2_yy_xy: c10 * c11,
             c2_zz_xz: c20 * c22,
             c2_xy_cross: c00 * c11 + c10 * c01,
-            c2_xz_cross: c00 * c21 + c20 * c01,
-            c2_yz_cross: c10 * c21 + c20 * c11,
+            c2_xz_cross: c00 * c22 + c20 * c02,
+            c2_yz_cross: c11 * c22 + c21 * c12,
             cp_xy_xz: c00 * c21 + c20 * c01,
             cp_xy_yz: c10 * c21 + c20 * c11,
             cp_xx_yz: c00 * c12 + c10 * c02,
@@ -143,7 +143,7 @@ impl CartesianDerivatives {
             + self.h_zz * cell.c2_zz_xz
             + self.h_xy * cell.cp_xx_yz
             + self.h_xz * cell.c2_xz_cross
-            + self.h_yz * cell.cp_xx_zz;
+            + self.h_yz * (cell.c10 * cell.c22 + cell.c20 * cell.c12);
 
         let second_sy_sz = self.h_xx * cell.c01 * cell.c02
             + self.h_yy * cell.c11 * cell.c12
