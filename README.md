@@ -123,7 +123,7 @@ flowchart TB
 - **Main methods paper:** A. Gopalan*, C. Zheng, B. Azadpour, K. Shi*, L. Sarkisov, "Advanced High-Throughput Characterization of Nanoporous Materials using Pore Graphs". *ChemRxiv* 2026. [doi:10.26434/chemrxiv.15011793/v1](https://doi.org/10.26434/chemrxiv.15011793/v1)
 - **Other relevant papers:**
   - **[Pore graph]**: C. Zheng, A. Gopalan, K. Shi*, "PoroNet: An Intrinsically Interpretable Pore Graph Neural Network for Resolving Pore-Level Adsorption in Metal–Organic Frameworks". *J. Chem. Theory Comput.* 2026, 22 (11), 5716–5730. [link](https://doi.org/10.1021/acs.jctc.6c00100)
-  - **[Software benchmark]**: C. Zheng, A. Gopalan, K. Shi*, "Revisiting Percolation and Molecular Diffusion in Disordered Pore Networks". *Journal of Materials Chemistry A*, 2027. DOI: 10.1039/D6TA09314K
+  - **[Software benchmark]**: C. Zheng, A. Gopalan, K. Shi*, "Revisiting Percolation and Molecular Diffusion in Disordered Pore Networks". *Journal of Materials Chemistry A*, 2027. DOI: 10.1039/D6TA09314K. [link](https://doi.org/10.1039/D6TA09314K)
 
 
 <details>
