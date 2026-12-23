@@ -1,0 +1,98 @@
+---
+title: "Render pores and frameworks in Blender"
+description: "Turn a CIF into an editable Blender scene with pore surfaces, framework styles, aromatic rings, and lattice directions."
+image: images/tutorials/irmof-1-ball-and-stick.webp
+---
+
+Render periodic pore surfaces alongside the atomic framework, then open the scene in Blender to adjust it or export a 3D model.
+
+## Prepare the geometry
+
+From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later and put its executable on your PATH, or replace `blender` below with the full executable path.
+
+```bash
+python -m pip install scikit-image
+python examples/pore_blender/prepare.py examples/TestCIFs/P1-IRMOF-1.cif \
+  --spacing 0.25 --probe-radius 1.2 --output outputs/irmof-1/geometry.json
+```
+
+The [geometry script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py) computes the periodic distance grid and segments it into pockets. The pocket meshes show the parts of each labeled region with at least 1.2 Å of clearance. The framework includes atoms added across the cell boundary to complete bonds. Aromatic rings are outlined and filled with a translucent highlight.
+
+## Render IRMOF-1
+
+These examples use an orthographic camera and a 0.25 Å grid (104 × 104 × 104). Each command calls the same [Blender script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py) with a different framework style.
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/irmof-1-ball-and-stick.webp){fig-alt="IRMOF-1 pore surfaces with a ball-and-stick framework and aromatic highlights"}
+
+![Stick](images/tutorials/irmof-1-stick.webp){fig-alt="IRMOF-1 pore surfaces with thin bonds and aromatic highlights"}
+
+![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp){fig-alt="IRMOF-1 pore surfaces visible between opaque framework spheres"}
+
+:::
+
+Use a separate output directory per command to keep the three saved scenes. Use `--style all` (the default) to generate all three PNGs and one editable scene in a single run.
+
+```bash
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/irmof-1/geometry.json --projection orthographic --style ball_and_stick \
+  --output-dir outputs/irmof-1/ball-and-stick
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/irmof-1/geometry.json --projection orthographic --style stick \
+  --output-dir outputs/irmof-1/stick
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/irmof-1/geometry.json --projection orthographic --style space_filling \
+  --output-dir outputs/irmof-1/space-filling
+```
+
+## Render Cu-BTC with the unit cell
+
+Perspective is the default projection. The commands below use it explicitly and draw the cell outline and labeled crystallographic directions. A shorter focal length shows more of the scene.
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/cu-btc-blender-ball-and-stick.webp){fig-alt="Perspective Cu-BTC ball-and-stick render with labeled lattice directions"}
+
+![Stick](images/tutorials/cu-btc-blender-stick.webp){fig-alt="Perspective Cu-BTC stick render with labeled lattice directions"}
+
+![Opaque van der Waals spheres](images/tutorials/cu-btc-blender-space-filling.webp){fig-alt="Perspective Cu-BTC space-filling render with labeled lattice directions"}
+
+:::
+
+```bash
+python examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif \
+  --spacing 0.25 --probe-radius 1.2 --output outputs/cu-btc/geometry.json
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/cu-btc/geometry.json --output-dir outputs/cu-btc --projection perspective \
+  --camera-position -42 -57 38 --show-cell --samples 16 --resolution 780
+```
+
+## Adjust the camera, lighting, and materials
+
+Camera and light positions are Cartesian coordinates relative to the centered scene. The script scales those coordinates with the longest cell vector. Each area light points at the center. For example, change the side the key light comes from by changing its first two coordinates.
+
+| Control | Options |
+|---|---|
+| Camera | `--projection perspective` or `orthographic`. Use `--camera-position X Y Z` and `--camera-target X Y Z` to change the view. Use `--lens` in millimeters for perspective framing or `--ortho-scale` to set the orthographic view width before cell scaling. |
+| Lighting | `--key-position X Y Z`, `--fill-position X Y Z`, and `--rim-position X Y Z` move the three area lights. `--ambient-strength` sets world lighting, with a default of 0.42. |
+| Framework radii | `--atom-scale` and `--bond-scale` multiply the style's sphere and cylinder radii. |
+| Opacity | `--atom-opacity`, `--bond-opacity`, and `--surface-opacity` independently set opacity from 0 (transparent) to 1 (opaque, the default). |
+| Overlays | `--show-cell` draws the lattice edges and the **a**, **b**, and **c** arrows. `--no-rings` hides aromatic outlines and fills using the same prepared geometry. |
+| Preview quality | `--resolution 600 --samples 12` produces a quicker draft. Cycles uses the CPU by default. Add `--device metal` on Apple Silicon to render on the GPU. |
+
+For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Set the grid spacing and probe radius in `prepare.py` and rerun it when changing the pocket geometry. Render settings reuse the same geometry file.
+
+## Open and edit the Blender scene
+
+Run this command after rendering the Cu-BTC example, or use **File → Open** in Blender and select the generated file.
+
+```bash
+blender outputs/cu-btc/pore-framework.blend
+```
+
+On macOS, you can also run `open -a Blender outputs/cu-btc/pore-framework.blend`. Use the view-layer selector at the top right to change framework styles. In the Outliner, toggle **Unit cell and lattice directions**, **Aromatic rings and highlights**, or individual pockets. Use **Material Properties** to adjust opacity, **Camera Data Properties** to change the projection, and the **Studio** collection to find the three area lights.
+
+## Export a 3D model
+
+Select the framework and any pockets or highlights you want in the current view layer. Choose **File → Export → glTF 2.0**, set the format to **glTF Binary (.glb)**, and enable **Selected Objects** under **Include**. Keep the `.blend` file to retain the editable scene and all its view layers.

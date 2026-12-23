@@ -140,6 +140,7 @@ def main():
     args.output.write_text(json.dumps({
         "pockets": meshes, "framework": framework, "rings": ring_mesh_data(polygons),
         "probe_radius": args.probe_radius, "cell_lengths": atoms.cell.lengths().tolist(),
+        "cell": cell.tolist(),
     }))
     print(f"{args.cif.stem}: grid {dgrid.shape}, {len(meshes)} pocket meshes, {len(polygons)} aromatic rings")
 

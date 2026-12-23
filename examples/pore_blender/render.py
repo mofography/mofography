@@ -1,6 +1,8 @@
 """Build and render a Blender scene from prepare.py output."""
 import argparse
+from itertools import product
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -13,10 +15,43 @@ parser.add_argument("--output-dir", type=Path, required=True)
 parser.add_argument("--style", choices=("all", "ball_and_stick", "stick", "space_filling"), default="all")
 parser.add_argument("--device", choices=("cpu", "metal"), default="cpu")
 parser.add_argument("--samples", type=int, default=24)
+parser.add_argument("--resolution", type=int, default=1180, help="Width and height in pixels")
+parser.add_argument("--projection", choices=("perspective", "orthographic"), default="perspective")
+parser.add_argument("--camera-position", nargs=3, type=float, default=(42, -57, 38), metavar=("X", "Y", "Z"))
+parser.add_argument("--camera-target", nargs=3, type=float, default=(0, 0, -0.8), metavar=("X", "Y", "Z"))
+parser.add_argument("--lens", type=float, default=56, help="Perspective focal length in mm")
+parser.add_argument("--ortho-scale", type=float, default=46, help="Width of the orthographic view")
+parser.add_argument("--key-position", nargs=3, type=float, default=(-22, -30, 50), metavar=("X", "Y", "Z"))
+parser.add_argument("--fill-position", nargs=3, type=float, default=(34, -12, 19), metavar=("X", "Y", "Z"))
+parser.add_argument("--rim-position", nargs=3, type=float, default=(8, 38, 41), metavar=("X", "Y", "Z"))
+parser.add_argument("--ambient-strength", type=float, default=0.42)
+parser.add_argument("--atom-scale", type=float, default=1, help="Atom sphere radius multiplier")
+parser.add_argument("--bond-scale", type=float, default=1, help="Bond cylinder radius multiplier")
+parser.add_argument("--atom-opacity", type=float, default=1)
+parser.add_argument("--bond-opacity", type=float, default=1)
+parser.add_argument("--surface-opacity", type=float, default=1)
+parser.add_argument("--show-cell", action="store_true", help="Draw the lattice edges and labeled a, b, c directions")
+parser.add_argument("--no-rings", action="store_true", help="Hide aromatic outlines and highlights")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
+for option in ("resolution", "samples", "lens", "ortho_scale", "atom_scale", "bond_scale"):
+    value = getattr(args, option)
+    if not math.isfinite(value) or value <= 0:
+        parser.error(f"--{option.replace('_', '-')} must be positive and finite")
+for option in ("atom_opacity", "bond_opacity", "surface_opacity"):
+    if not 0 <= getattr(args, option) <= 1:
+        parser.error(f"--{option.replace('_', '-')} must be between 0 and 1")
+if not math.isfinite(args.ambient_strength) or args.ambient_strength < 0:
+    parser.error("--ambient-strength must be finite and nonnegative")
+for option in ("camera_position", "camera_target", "key_position", "fill_position", "rim_position"):
+    if not all(math.isfinite(value) for value in getattr(args, option)):
+        parser.error(f"--{option.replace('_', '-')} must contain finite coordinates")
+if tuple(args.camera_position) == tuple(args.camera_target):
+    parser.error("--camera-position and --camera-target must differ")
 root = args.output_dir.resolve()
 root.mkdir(parents=True, exist_ok=True)
 data = json.loads(args.geometry.read_text())
+if args.show_cell and "cell" not in data:
+    parser.error("--show-cell requires lattice vectors. Regenerate the geometry with prepare.py.")
 cell_scale = max(data["cell_lengths"]) / 25.832
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -56,22 +91,23 @@ def mesh_object(name, vertices, faces, surface, target):
     mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
     return obj
 
-pockets = collection("Pockets — select by notebook label")
-studio = collection("Studio")
-colors = ("48bfd2", "f3b954", "aa8fee", "eb7788", "70d2a1", "5e93ec", "e59acb", "ff784f")
-for number, geom in data["pockets"].items():
-    name = f"Pocket {int(number):02d}"
-    surface = material(name, srgb(colors[(int(number) - 1) % len(colors)]), metallic=.08)
-    obj = mesh_object(name, geom["vertices"], geom["faces"], surface, pockets)
-    obj["Segmentation label"] = int(number)
-    obj["Clearance cutoff (Å)"] = data["probe_radius"]
-
 def set_transparency(surface, opacity):
     nodes = surface.node_tree.nodes
     shader = nodes.get("Principled BSDF")
     shader.inputs["Alpha"].default_value = opacity
     surface.diffuse_color = (*surface.diffuse_color[:3], opacity)
 
+
+pockets = collection("Pockets — select by notebook label")
+studio = collection("Studio")
+colors = ("48bfd2", "f3b954", "aa8fee", "eb7788", "70d2a1", "5e93ec", "e59acb", "ff784f")
+for number, geom in data["pockets"].items():
+    name = f"Pocket {int(number):02d}"
+    surface = material(name, srgb(colors[(int(number) - 1) % len(colors)]), metallic=.08)
+    set_transparency(surface, args.surface_opacity)
+    obj = mesh_object(name, geom["vertices"], geom["faces"], surface, pockets)
+    obj["Segmentation label"] = int(number)
+    obj["Clearance cutoff (Å)"] = data["probe_radius"]
 
 def triples(values):
     return zip(values[::3], values[1::3], values[2::3])
@@ -100,10 +136,11 @@ def take_template(surface):
     return mesh
 
 
-def material_for_rgb(rgb, cache):
-    key = tuple(rgb)
+def material_for_rgb(rgb, opacity, cache):
+    key = (*rgb, opacity)
     if key not in cache:
-        surface = material(f"Framework {key}", key, metallic=.11, roughness=.32)
+        surface = material(f"Framework {key}", rgb, metallic=.11, roughness=.32)
+        set_transparency(surface, opacity)
         cache[key] = surface
     return cache[key]
 
@@ -126,21 +163,21 @@ for mode, group in data["framework"].items():
     for idx, (xyz, radius, color, symbol) in enumerate(zip(
         triples(atoms["positions"]), atoms["radii"], triples(atoms["colors"]), atoms["symbols"]
     )):
-        surface = material_for_rgb(color, cache)
-        instance(f"{symbol} {idx + 1}", sphere, target, xyz, (radius,) * 3, surface)
+        surface = material_for_rgb(color, args.atom_opacity, cache)
+        instance(f"{symbol} {idx + 1}", sphere, target, xyz, (radius * args.atom_scale,) * 3, surface)
     if "bonds" in group:
         bonds = group["bonds"]
-        radius = bonds["radius"]
+        radius = bonds["radius"] * args.bond_scale
         for idx, (start, end, color) in enumerate(zip(
             triples(bonds["start_positions"]), triples(bonds["end_positions"]), triples(bonds["colors"])
         )):
             start, end = Vector(start), Vector(end)
             delta = end - start
-            surface = material_for_rgb(color, cache)
+            surface = material_for_rgb(color, args.bond_opacity, cache)
             instance(f"Bond {idx + 1}", cylinder, target, (start + end) * .5,
                      (radius, radius, delta.length), surface, delta.to_track_quat("Z", "Y"))
 
-if data["rings"]:
+if data["rings"] and not args.no_rings:
     rings = collection("Aromatic rings and highlights")
     outlines = data["rings"]["outlines"]
     outline_material = material("Aromatic outlines", (.95, .95, .95), roughness=.43)
@@ -160,7 +197,8 @@ if data["rings"]:
     mesh_object("Aromatic ring fills", data["rings"]["vertices"], data["rings"]["faces"],
                 highlight_material, rings)
 
-bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -13.2 * cell_scale))
+floor_size = 2000 * cell_scale if args.projection == "perspective" else 200
+bpy.ops.mesh.primitive_plane_add(size=floor_size, location=(0, 0, -13.2 * cell_scale))
 floor = bpy.context.object
 floor.name = "Studio floor"
 move(floor, studio)
@@ -170,9 +208,9 @@ def aim(obj, center):
     obj.rotation_euler = (Vector(center) - obj.location).to_track_quat("-Z", "Y").to_euler()
 
 for name, coords, energy, size, color in (
-    ("Key", (-22, -30, 50), 35500, 35, (1, .87, .73)),
-    ("Fill", (34, -12, 19), 23000, 30, (.58, .76, 1)),
-    ("Rim", (8, 38, 41), 47000, 26, (.73, .85, 1)),
+    ("Key", args.key_position, 35500, 35, (1, .87, .73)),
+    ("Fill", args.fill_position, 23000, 30, (.58, .76, 1)),
+    ("Rim", args.rim_position, 47000, 26, (.73, .85, 1)),
 ):
     light = bpy.data.lights.new(name, "AREA")
     light.energy = energy * cell_scale**2
@@ -185,11 +223,11 @@ for name, coords, energy, size, color in (
 scene.world = bpy.data.worlds.new("Studio world")
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (.16, .22, .32, 1)
-scene.world.node_tree.nodes["Background"].inputs[1].default_value = .42
+scene.world.node_tree.nodes["Background"].inputs[1].default_value = args.ambient_strength
 camera = bpy.data.cameras.new("Camera")
 obj = bpy.data.objects.new("Camera", camera)
 studio.objects.link(obj)
-camera.type = "ORTHO"
+camera.type = "PERSP" if args.projection == "perspective" else "ORTHO"
 scene.camera = obj
 scene.render.engine = "CYCLES"
 scene.cycles.device = "CPU"
@@ -205,14 +243,83 @@ if args.device == "metal":
 scene.cycles.samples = args.samples
 scene.cycles.adaptive_threshold = .035
 scene.cycles.use_denoising = True
-scene.render.resolution_x = 1180
-scene.render.resolution_y = 1180
+scene.render.resolution_x = args.resolution
+scene.render.resolution_y = args.resolution
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 
-obj.location = Vector((42, -57, 38)) * cell_scale
-aim(obj, (0, 0, -.8 * cell_scale))
-camera.ortho_scale = 46 * cell_scale
+obj.location = Vector(args.camera_position) * cell_scale
+aim(obj, Vector(args.camera_target) * cell_scale)
+camera.lens = args.lens
+camera.ortho_scale = args.ortho_scale * cell_scale
+def cell_guides(vectors, camera_obj):
+    guides = collection("Unit cell and lattice directions")
+    origin = -(vectors[0] + vectors[1] + vectors[2]) / 2
+    corners = {
+        bits: origin + sum((bit * vector for bit, vector in zip(bits, vectors)), Vector((0, 0, 0)))
+        for bits in product((0, 1), repeat=3)
+    }
+    floor.location.z = min(floor.location.z, min(point.z for point in corners.values()) - 1.4 * cell_scale)
+
+    def guide_material(name, color):
+        surface = material(name, color, roughness=.6)
+        shader = surface.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Emission Color"].default_value = (*color, 1)
+        shader.inputs["Emission Strength"].default_value = .65
+        return surface
+
+    def draw_segments(name, segments, width, surface):
+        curve = bpy.data.curves.new(name, "CURVE")
+        curve.dimensions = "3D"
+        curve.bevel_depth = width * cell_scale
+        curve.bevel_resolution = 2
+        for start, end in segments:
+            spline = curve.splines.new("POLY")
+            spline.points.add(1)
+            spline.points[0].co = (*start, 1)
+            spline.points[1].co = (*end, 1)
+        curve.materials.append(surface)
+        guides.objects.link(bpy.data.objects.new(name, curve))
+
+    edges = [
+        (start, corners[bits[:axis] + (1,) + bits[axis + 1:]])
+        for bits, start in corners.items() for axis, bit in enumerate(bits)
+        if bit == 0
+    ]
+    draw_segments("Cell edges", edges, .045, guide_material("Cell edges", (.42, .51, .62)))
+    # Anchor the arrows at one corner. Extending them beyond the box leaves room for labels.
+    for axis, vector, color in zip("abc", vectors, ((.93, .23, .16), (.19, .74, .28), (.22, .62, 1))):
+        direction = vector.normalized()
+        tip = origin + vector + direction * 1.8 * cell_scale
+        arrow_length = .78 * cell_scale
+        surface = guide_material(f"Lattice {axis}", color)
+        shaft_end = tip - direction * arrow_length
+        draw_segments(f"{axis} direction", [(origin, shaft_end)], .078, surface)
+        bpy.ops.mesh.primitive_cone_add(
+            vertices=16, radius1=.24 * cell_scale, radius2=0, depth=arrow_length,
+            location=tip - direction * arrow_length / 2,
+        )
+        arrow = bpy.context.object
+        arrow.name = f"{axis} arrowhead"
+        arrow.rotation_euler = direction.to_track_quat("Z", "Y").to_euler()
+        arrow.data.materials.append(surface)
+        move(arrow, guides)
+
+        text = bpy.data.curves.new(f"{axis} label", "FONT")
+        text.body = axis
+        text.align_x = "CENTER"
+        text.align_y = "CENTER"
+        text.size = 1.6 * cell_scale
+        text.materials.append(surface)
+        label = bpy.data.objects.new(f"{axis} label", text)
+        guides.objects.link(label)
+        label.location = tip + direction * .8 * cell_scale
+        label.rotation_euler = camera_obj.rotation_euler
+
+
+if args.show_cell:
+    cell_guides(tuple(map(Vector, data["cell"])), obj)
+
 for screen in bpy.data.screens:
     for area in screen.areas:
         if area.type == "VIEW_3D":

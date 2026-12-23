@@ -6,7 +6,7 @@ image: tutorial_images/gallery/cubtc_default.webp
 
 Interactive scenes you can rotate, slice, toggle layer by layer, and export. Each scene is a standalone HTML file made with mofography's Three.js backend (it loads Three.js from a CDN, so you need an internet connection). Click a picture to open the interactive version in a new tab.
 
-Every image below is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open "Show code" next to a figure for the exact settings. Each one has the **viewer steps** (click through them in the interactive scene) and the one-line command that produced the image with [`scripts/dev/gallery_screenshot.py`](add_to_gallery.qmd#screenshots) (`--zoom` is the camera distance multiplier; the sidebar is hidden in all images).
+Each interactive preview is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open "Show code" next to a figure for the exact settings. Each one has the **viewer steps** (click through them in the interactive scene) and the one-line command that produced the image with [`scripts/dev/gallery_screenshot.py`](add_to_gallery.qmd#screenshots) (`--zoom` is the camera distance multiplier; the sidebar is hidden in all images).
 
 ## Interactive scenes
 
@@ -282,6 +282,34 @@ seg = mgr.do_periodic_segmentation_rust(
 :::
 
 See [Three.js plotting](threejs_plotting.qmd) for the full set of layers and the notebook display, and [Adding to the gallery](add_to_gallery.qmd) for how to contribute a scene.
+
+## Blender renders
+
+IRMOF-1 with an orthographic camera and Cu-BTC in perspective with labeled unit-cell directions. Both use a 0.25 Å grid. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
+
+### IRMOF-1
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/irmof-1-ball-and-stick.webp)
+
+![Stick](images/tutorials/irmof-1-stick.webp)
+
+![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp)
+
+:::
+
+### Cu-BTC
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/cu-btc-blender-ball-and-stick.webp)
+
+![Stick](images/tutorials/cu-btc-blender-stick.webp)
+
+![Opaque van der Waals spheres](images/tutorials/cu-btc-blender-space-filling.webp)
+
+:::
 
 ## Images from the publication
 
