@@ -59,6 +59,12 @@ Not a Python user? The same core is available as a **CLI** ([`mgr_cli_py`](https
 
 Using an AI coding agent? Copy [`skills/mofography/SKILL.md`](skills/mofography/SKILL.md) into your agent's skills folder (for Claude Code, `.claude/skills/mofography/`) so it knows the Python API, the textural-property and percolation functions, and common pitfalls.
 
+### Render mofography meshes in Blender (new)
+
+Cu-BTC (HKUST-1) in ball-and-stick, stick, and van der Waals styles. [Blender rendering tutorial](https://mofography.github.io/mofography/blender_rendering.html).
+
+<a href="https://mofography.github.io/mofography/blender_rendering.html"><img src="docs/images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"/></a>
+
 ---
 
 <a id="who"></a>
@@ -323,6 +329,7 @@ The list below mirrors the [Learn page](https://mofography.github.io/mofography/
 - [Aromatic ring detection](https://mofography.github.io/mofography/aromatic_ring_detection.html) ([source](docs/aromatic_ring_detection.qmd))
 - [Functional group detection](https://mofography.github.io/mofography/detect_functional_groups_in_dataset.html) ([source](docs/detect_functional_groups_in_dataset.ipynb))
 - [Advanced structure visualization](https://mofography.github.io/mofography/framework_visualization_example.html) ([source](docs/framework_visualization_example.ipynb))
+- [Render pores and frameworks in Blender](https://mofography.github.io/mofography/blender_rendering.html) ([source](docs/blender_rendering.qmd)) **(new)**
 - [Framework subset visualization](https://mofography.github.io/mofography/plot_subset_as_mesh_tutorial.html) ([source](docs/plot_subset_as_mesh_tutorial.ipynb))
 
 **Deeper knowledge** (parameter tuning, distance-grid and watershed backends, accessibility methods, and more) is on the [Learn page of the docs](https://mofography.github.io/mofography/learn.html#deeper-knowledge); see the website for the full list.
