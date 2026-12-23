@@ -26,10 +26,6 @@
 
 <img src="docs/mofography_overview.gif" alt="mofography workflow: framework, pore segmentation, pore graph, unfolded views" width="100%" />
 
-<a href="https://mofography.github.io/mofography/blender_rendering.html"><img src="docs/images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"/></a>
-
-[Render pore surfaces and frameworks in Blender](https://mofography.github.io/mofography/blender_rendering.html)
-
 </div>
 
 **mofography** segments the void space of periodic nanoporous materials into pockets and builds **pore graphs** from them. One segmentation gives you global and pocket-level textural properties, pore types, windows, and percolation, plus interactive 3D views and graph descriptors for screening and machine learning (see [Features](#features)).
@@ -62,6 +58,12 @@ Everything below is available from the Python module. Global properties and pock
 Not a Python user? The same core is available as a **CLI** ([`mgr_cli_py`](https://github.com/arung-northwestern/mgr_cli_py)) for terminal users and AI agents, and as a **web app** for anyone who prefers a GUI and does not code or use a terminal. Both expose a subset of the features above; see [Who should use what](#who).
 
 Using an AI coding agent? Copy [`skills/mofography/SKILL.md`](skills/mofography/SKILL.md) into your agent's skills folder (for Claude Code, `.claude/skills/mofography/`) so it knows the Python API, the textural-property and percolation functions, and common pitfalls.
+
+### Render mofography meshes in Blender (new)
+
+Cu-BTC (HKUST-1) in ball-and-stick, stick, and van der Waals styles. [Blender rendering tutorial](https://mofography.github.io/mofography/blender_rendering.html).
+
+<a href="https://mofography.github.io/mofography/blender_rendering.html"><img src="docs/images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"/></a>
 
 ---
 

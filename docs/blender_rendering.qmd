@@ -6,7 +6,7 @@ image: images/tutorials/cu-btc-blender-ball-and-stick.webp
 
 Render periodic pore surfaces alongside the atomic framework, then open the scene in Blender to adjust it or export a 3D model.
 
-## Prepare Cu-BTC
+## Prepare Cu-BTC (HKUST-1) {#prepare-cu-btc}
 
 From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later. Put the Blender executable on your PATH or replace `blender` in the commands with its full path.
 
@@ -85,6 +85,20 @@ python examples/pore_blender/prepare.py examples/TestCIFs/P1-IRMOF-1.cif \
 blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
   outputs/irmof-1/geometry.json --output-dir outputs/irmof-1 \
   --projection orthographic --camera-position -42 -57 38 --ortho-scale 48
+```
+
+## Render LTA-96 zeolite
+
+The LTA-96 example uses the same 0.25 Å grid and 1.2 Å probe as Cu-BTC. The stick view shows the aluminosilicate framework and open channels where they intersect the unit cell.
+
+![LTA-96 in perspective](images/tutorials/lta-96-blender-stick.webp){fig-alt="LTA-96 zeolite in perspective with a stick framework, colored pore surfaces, and labeled lattice directions" width="65%"}
+
+```bash
+python examples/pore_blender/prepare.py examples/TestCIFs/LTA-96.cif \
+  --spacing 0.25 --probe-radius 1.2 --output outputs/lta-96/geometry.json
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/lta-96/geometry.json --output-dir outputs/lta-96 --style stick \
+  --projection perspective --camera-position -42 -57 38 --samples 24 --resolution 960
 ```
 
 ## Open and edit the Blender scene
