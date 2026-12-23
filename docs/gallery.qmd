@@ -6,9 +6,9 @@ image: images/tutorials/cu-btc-blender-ball-and-stick.webp
 
 ## Professional static renders using Blender
 
-Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC is shown in perspective and IRMOF-1 in orthographic projection. Both use a 0.25 Å grid and show the labeled unit cell. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
+Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC and LTA-96 are shown in perspective and IRMOF-1 in orthographic projection. All use a 0.25 Å grid and show the labeled unit cell. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
 
-### Cu-BTC
+### Cu-BTC (HKUST-1) {#cu-btc}
 
 ::: {layout-ncol=3}
 
@@ -31,6 +31,10 @@ Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC 
 ![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp)
 
 :::
+
+### LTA-96 zeolite
+
+![LTA-96 in stick style](images/tutorials/lta-96-blender-stick.webp){fig-alt="LTA-96 pore surfaces and stick framework with labeled cell directions" width="65%"}
 
 ## Interactive scenes using Three.js and Plotly
 
