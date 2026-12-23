@@ -1,0 +1,31 @@
+# Compares Rust backend builds on real x86 Linux: a generic source build against
+# x86-64-v3 (what the PyPI wheel ships) and native. Publishes nothing.
+name: benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/benchmark.yml", "scripts/bench_*.py"]
+
+permissions:
+  contents: read
+
+jobs:
+  x86-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Build and time each variant
+        run: |
+          pip install maturin
+          lscpu | grep -E "Model name|^CPU\(s\)"
+          for v in baseline:x86-64 v3:x86-64-v3 native:native; do
+            label=${v%%:*}; cpu=${v##*:}
+            RUSTFLAGS="-C target-cpu=$cpu" maturin build --release -o "dist-$label"
+            pip install --force-reinstall --no-deps dist-$label/*.whl
+            [ "$label" = baseline ] && pip install dist-$label/*.whl
+            python -P scripts/bench_backend.py "$label" "$label.json"
+          done
+          python scripts/bench_compare.py baseline.json v3.json native.json | tee -a "$GITHUB_STEP_SUMMARY"

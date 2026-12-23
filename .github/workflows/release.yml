@@ -1,0 +1,131 @@
+# Builds wheels + sdist and (optionally) publishes to TestPyPI / PyPI.
+#
+# MANUAL ONLY: nothing publishes on push, merge or tag. Run it from the
+# Actions tab ("Run workflow"). Choose:
+#   none      build + smoke-test the wheels, upload nothing
+#   testpypi  also upload to TestPyPI (dry run)
+#   pypi      also upload to PyPI; needs "Use workflow from" = a tag equal to
+#             the pyproject version, and `confirm` typed as that version.
+# The `pypi` GitHub environment should also require a manual reviewer approval.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to publish"
+        type: choice
+        options: [none, testpypi, pypi]
+        default: none
+      confirm:
+        description: "For target=pypi: type the version being released"
+        type: string
+        default: ""
+  pull_request:
+    paths: [".github/workflows/release.yml", "pyproject.toml", "mgr_rust/**", "mofography/**", "tests/**", "scripts/ci_test_wheel.sh"]
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard PyPI release
+        if: github.event_name == 'workflow_dispatch' && inputs.target == 'pypi'
+        run: |
+          py=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          [ "${GITHUB_REF_TYPE}" = "tag" ] || { echo "Run from a tag, not a branch"; exit 1; }
+          [ "${GITHUB_REF_NAME}" = "$py" ] || { echo "Tag ${GITHUB_REF_NAME} != pyproject version $py"; exit 1; }
+          [ "${{ inputs.confirm }}" = "$py" ] || { echo "confirm must equal $py"; exit 1; }
+
+  wheels:
+    needs: check-version
+    name: wheel ${{ matrix.os }} ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    target: x86_64, rustflags: "-C target-cpu=x86-64-v3" }
+          - { os: ubuntu-24.04-arm, target: aarch64 }
+          - { os: macos-15,         target: aarch64 }
+          - { os: windows-latest,   target: x64, rustflags: "-C target-cpu=x86-64-v3" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Record the CPU features this wheel needs
+        if: matrix.rustflags
+        shell: bash
+        run: |
+          sed -i 's/^REQUIRED_CPU_FEATURES = ()$/REQUIRED_CPU_FEATURES = ("AVX2", "FMA3")/' mofography/_build_info.py
+          grep -q '"AVX2"' mofography/_build_info.py
+      - uses: PyO3/maturin-action@v1
+        env:
+          # x86-64 Linux/Windows wheels require AVX2; older CPUs build from source.
+          RUSTFLAGS: ${{ matrix.rustflags }}
+        with:
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: 2_28
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: dist
+
+  sdist:
+    needs: check-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with: { command: sdist, args: --out dist }
+      - uses: actions/upload-artifact@v4
+        with: { name: sdist, path: dist }
+
+  test:
+    name: test wheel (${{ matrix.os }})
+    needs: wheels
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    target: x86_64 }
+          - { os: ubuntu-24.04-arm, target: aarch64 }
+          - { os: macos-15,         target: aarch64 }
+          - { os: windows-latest,   target: x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: "wheels-${{ matrix.os }}-${{ matrix.target }}", path: dist }
+      - name: Install the built wheel and run the tests against it
+        shell: bash
+        run: |
+          pip install dist/*.whl pytest
+          bash scripts/ci_test_wheel.sh
+
+  publish:
+    needs: [test, sdist]
+    if: github.event_name == 'workflow_dispatch' && inputs.target != 'none'
+    runs-on: ubuntu-latest
+    # One-time setup: register this workflow + environment as a Trusted Publisher
+    # on pypi.org and test.pypi.org (no API token needed).
+    environment:
+      name: ${{ inputs.target }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - name: Publish to TestPyPI
+        if: inputs.target == 'testpypi'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with: { repository-url: "https://test.pypi.org/legacy/" }
+      - name: Publish to PyPI
+        if: inputs.target == 'pypi'
+        uses: pypa/gh-action-pypi-publish@release/v1

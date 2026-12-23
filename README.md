@@ -110,7 +110,7 @@ flowchart TB
 | | **① Library** (this repo) | **② CLI + web app** (`mgr_cli_py`) | **③ Web demo** (HF) |
 |---|---|---|---|
 | **Best for** | Papers, notebooks, HTS, custom analysis | A few structures, interactive UI, automation without a full env | Try before you install |
-| **Install** | Clone + build `mgr_rust` ([below](#install)) | Separate repo; `pip install -e .` + Rust ([README](https://github.com/arung-northwestern/mgr_cli_py)) | None — [open demo](https://arung-northwestern-mofography-web-demo.hf.space/) |
+| **Install** | `pip install mofography` ([options](#install)) | Separate repo; `pip install -e .` + Rust ([README](https://github.com/arung-northwestern/mgr_cli_py)) | None — [open demo](https://arung-northwestern-mofography-web-demo.hf.space/) |
 | **Performance** | **Fastest** on your hardware (`--release`, tuned to your CPU) | Fast locally; extra caching vs library | Shared **queue**, **~2 vCPUs** — often slower than local; **16 GB RAM** helps large cells |
 | **Maintainer** | [`mofography`](https://github.com/mofography/mofography) org | Personal repo [`arung-northwestern/mgr_cli_py`](https://github.com/arung-northwestern/mgr_cli_py) (will go public; PRs via maintainer) | Hosted demo only |
 | **AI / agents** | `import mofography` in code | **`mgrcli`** subprocess — no notebook context | Not for batch/agent pipelines |
@@ -170,7 +170,7 @@ flowchart TB
 
 ```python
 import mofography as m
-print(m.__version__, m.__git_revision__)
+print(m.__version__)
 ```
 
 ---
@@ -179,67 +179,94 @@ print(m.__version__, m.__git_revision__)
 
 ## Install the library
 
-This repository is the **full Python package**. There is no PyPI wheel yet: you install dependencies, compile **`mgr_rust`** with [maturin](https://www.maturin.rs/) in **release** mode (important for speed on your CPU), then `pip install -e .`.
+**Python:** 3.10–3.12 (3.11 recommended) · **OS:** Linux, macOS, Windows
 
-**Python:** 3.10–3.12 (3.11 recommended) · **Rust:** [rustup](https://rustup.rs/) · **OS:** Linux, macOS, Windows
+| Option | Use it when | Needs Rust? | What happens under the hood |
+|---|---|---|---|
+| [**1. pip / uv**](#install-pypi) (recommended) | You want to use the library | No | Downloads a prebuilt wheel: the Python code plus `mgr_rust` already compiled for your OS and CPU family (x86-64 needs AVX2). Nothing is compiled. |
+| [**2. Install script**](#install-script) | You want the source code and an editable install | Yes ([rustup](https://rustup.rs/)) | Clones the repository, installs dependencies, compiles `mgr_rust` (release) on your machine, then installs in editable mode. |
+| [**3. Native build**](#install-native) | You want to tune for your exact CPU | Yes (fetched by the build if missing) | Downloads the source package and compiles `mgr_rust` with your CPU's instruction set. |
+| [**4. Manual**](#install-manual) | You are developing, or manage your own conda env | Yes | The steps of option 2, run by hand. |
 
-**Pin a paper/release checkout (optional):**
+> **Which CPU is each option built for?**
+> - **pip / uv, x86-64 Linux and Windows:** built for `x86-64-v3` (AVX2), which covers Intel Haswell (2013) or newer and AMD Ryzen/EPYC.
+> - **pip / uv, Apple Silicon and ARM Linux:** generic build for the architecture.
+> - **Install script and manual:** compiled on your machine, but for a *generic* CPU by default. On x86-64 that is slower than the pip wheel. Set `RUSTFLAGS="-C target-cpu=native"` first for full speed.
+>
+> **Intel Macs and older x86-64 CPUs without AVX2:** there is no matching prebuilt wheel (on an old CPU, `import mofography` says so). Build for your own machine with the install script:
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh | RUSTFLAGS="-C target-cpu=native" bash -s -- --mode uv-sandbox
+> ```
+>
+> If you would like an Intel Mac wheel on PyPI, please [open an issue](https://github.com/mofography/mofography/issues). On Intel Macs the optional `sparse` package is not installed, so the legacy pure-Python segmentation functions that need it are unavailable.
+
+> **Upgrading from a source install?** Remove the old packages first: `pip uninstall mgr_rust mofography`.
+
+<a id="install-pypi"></a>
+
+### 1. pip / uv (recommended)
 
 ```bash
-git clone https://github.com/mofography/mofography.git && cd mofography
-git checkout 2026.10.09.1
+pip install mofography
 ```
 
-### One command (Linux / macOS)
+```bash
+uv add mofography
+```
 
-**A. Fresh sandbox with [uv](https://github.com/astral-sh/uv)** (creates `.venv` in the clone):
+<a id="install-script"></a>
+
+### 2. Install script
+
+Linux / macOS, in a fresh `.venv` created by [uv](https://github.com/astral-sh/uv):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh | bash -s -- --mode uv-sandbox
 ```
 
-**B. Active conda / venv** (installs into the Python you already activated):
+Linux / macOS, into the conda env or venv you already activated:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh | bash -s -- --mode pip-existing
 ```
 
-Pin a release in the one-liner:
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/mofography/mofography.git; cd mofography; .\scripts\install_mofography.ps1
+```
+
+To pin a paper or release version, add `--ref`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh | bash -s -- --mode uv-sandbox --ref 2026.10.09.1
 ```
 
-From an existing clone: `./scripts/install_mofography.sh --mode uv-sandbox` or `--mode pip-existing --repo-dir .`
+<a id="install-native"></a>
 
-### Windows (PowerShell)
-
-```powershell
-git clone https://github.com/mofography/mofography.git
-cd mofography
-git checkout 2026.10.09.1 # optional
-.\scripts\install_mofography.ps1
-```
-
-### Manual steps (any OS)
+### 3. Native build
 
 ```bash
-conda create -n mgr_env python=3.11 -y && conda activate mgr_env # or your venv
-conda install -c conda-forge pymatgen ase dask networkx scikit-image scikit-learn plotly freud rdkit -y
-
-git clone https://github.com/mofography/mofography.git && cd mofography
-python -m pip install maturin
-cd mgr_rust && maturin develop --release && cd ..
-python -m pip install -e .
+RUSTFLAGS="-C target-cpu=native" pip install --no-cache-dir --no-binary mofography mofography
 ```
+
+<a id="install-manual"></a>
+
+### 4. Manual
+
+```bash
+conda create -n mgr_env python=3.11 -y && conda activate mgr_env
+git clone https://github.com/mofography/mofography.git && cd mofography
+pip install -e .
+```
+
+After `git pull`, run `pip install -e .` again to rebuild Rust.
 
 **Verify:** `python -c "import mgr_rust, mofography as m; print(m.__version__)"`
 
-After `git pull`, rebuild Rust: `cd mgr_rust && maturin develop --release`
-
 More detail: [docs/rust_backend_documentation.md](docs/rust_backend_documentation.md), [install guide](https://mofography.github.io/mofography/install.html).
 
-We do **not** ship prebuilt `mgr_rust` wheels per OS — local `--release` builds match your machine best.
 
 ---
 

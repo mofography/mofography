@@ -1,5 +1,11 @@
 """A powerful python package for the analysis, visualization, featurization and machine learning on molecular pores in nanoporous materials."""
 
+# Before anything that loads the compiled backend
+from ._cpu_check import check_cpu
+
+check_cpu()
+del check_cpu
+
 # Add imports here
 from .compute import *
 from .analyze import *
@@ -32,8 +38,10 @@ from .threejs_viz import (
     plot_percolation_windows_3js,
 )
 
-from ._version import get_versions
-versions = get_versions()
-__version__ = versions['version']
-__git_revision__ = versions['full-revisionid']
-del get_versions, versions
+from importlib.metadata import PackageNotFoundError, version as _pkg_version
+
+try:
+    __version__ = _pkg_version("mofography")
+except PackageNotFoundError:  # running from a source tree that was never installed
+    __version__ = "unknown"
+del _pkg_version, PackageNotFoundError

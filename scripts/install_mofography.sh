@@ -15,6 +15,7 @@
 set -euo pipefail
 
 MODE="uv-sandbox"
+PIP_CMD=()
 REPO_DIR=""
 REPO_URL="https://github.com/mofography/mofography.git"
 REF="master"
@@ -43,7 +44,7 @@ done
 
 MOFO_DEPS=(
   pymatgen ase dask dask-jobqueue networkx scikit-image tqdm aiohttp
-  sparse scikit-learn rich trimesh pyvista plotly furl requests freud-analysis
+  "sparse; platform_system != 'Darwin' or platform_machine != 'x86_64'" scikit-learn rich trimesh pyvista plotly furl requests freud-analysis
   rdkit optuna kaleido nbformat icecream
   numpy scipy pandas matplotlib pillow jinja2 more-itertools dijkstra3d pysmiles
 )
@@ -79,6 +80,7 @@ fi
 install_python_stack() {
   local pip_cmd=("$@")
   echo "Installing Python dependencies..."
+  PIP_CMD=("${pip_cmd[@]}")
   "${pip_cmd[@]}" install --upgrade pip maturin
   "${pip_cmd[@]}" install "${MOFO_DEPS[@]}"
 }
@@ -95,6 +97,7 @@ case "${MODE}" in
     uv venv .venv
     # shellcheck disable=SC1091
     source .venv/bin/activate
+    unset CONDA_PREFIX  # maturin refuses to run with both a venv and conda active
     install_python_stack uv pip
     ;;
   pip-existing)
@@ -107,13 +110,14 @@ case "${MODE}" in
     ;;
 esac
 
-echo "Building mgr_rust (maturin develop --release)..."
-cd mgr_rust
-maturin develop --release
-cd ..
-
-echo "Installing mofography (editable)..."
-python -m pip install -e .
+# pyproject.toml uses maturin as the build backend, so this one step compiles
+# mgr_rust (release profile) and installs mofography in editable mode.
+echo "Building mgr_rust (release) and installing mofography (editable)..."
+# Releases up to 2026.10.09.1 have no pyproject.toml: build mgr_rust separately there.
+if [[ ! -f pyproject.toml ]]; then
+  (cd mgr_rust && maturin develop --release)
+fi
+"${PIP_CMD[@]}" install -e .
 
 echo ""
 echo "Done. Verify:"
