@@ -361,8 +361,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#features" id="toc-features" class="nav-link active" data-scroll-target="#features">Features</a></li>
   <li><a href="#who" id="toc-who" class="nav-link" data-scroll-target="#who">Who should use what?</a></li>
   <li><a href="#cite" id="toc-cite" class="nav-link" data-scroll-target="#cite">Cite this code</a></li>
-  <li><a href="#contributing" id="toc-contributing" class="nav-link" data-scroll-target="#contributing">Contributing and contributors</a></li>
-  <li><a href="#acknowledgments" id="toc-acknowledgments" class="nav-link" data-scroll-target="#acknowledgments">Acknowledgments</a></li>
+  <li><a href="#install" id="toc-install" class="nav-link" data-scroll-target="#install">Install the library</a></li>
+  <li><a href="#quick-test" id="toc-quick-test" class="nav-link" data-scroll-target="#quick-test">Quick test</a></li>
+  <li><a href="#tutorials" id="toc-tutorials" class="nav-link" data-scroll-target="#tutorials">Tutorials &amp; documentation</a></li>
+  <li><a href="#building-the-docs" id="toc-building-the-docs" class="nav-link" data-scroll-target="#building-the-docs">Building the docs</a></li>
+  <li><a href="#releases-metadata" id="toc-releases-metadata" class="nav-link" data-scroll-target="#releases-metadata">Releases &amp; metadata</a></li>
+  <li><a href="#acknowledgments" id="toc-acknowledgments" class="nav-link" data-scroll-target="#acknowledgments">Acknowledgements</a></li>
+  <li><a href="#copyright" id="toc-copyright" class="nav-link" data-scroll-target="#copyright">Copyright</a></li>
   </ul>
 <div class="toc-actions"><ul class="collapse"><li><a href="https://github.com/mofography/mofography/edit/main/index.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mofography/mofography/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -381,12 +386,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <img class="mg-logo mg-logo-dark" src="mofography_logo_dark_background.png" alt="" width="420">
   <img class="mg-strip" src="feature_strip.svg" alt="Segmentation, textural properties, pore windows, percolated clusters, pore graphs, 3D visualization, high-throughput, ML featurization" width="880">
   <p class="mg-tagline">Characterization toolkit for MOFs, zeolites, polymers, and other periodic nanoporous materials</p>
+  <p>
+    <a href="https://github.com/mofography/mofography/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-BSD--3--Clause-blue?logo=opensourceinitiative&amp;logoColor=white" alt="License"></a>
+    <a href="releases-and-citing.html"><img src="https://img.shields.io/badge/Release-2026.10.09.1-success?logo=github&amp;logoColor=white" alt="Release"></a>
+    <a href="#install"><img src="https://img.shields.io/badge/Python-3.10%E2%80%933.12-3776ab?logo=python&amp;logoColor=white" alt="Python"></a>
+    <a href="rust_backend_documentation.html"><img src="https://img.shields.io/badge/Backend-Rust-dea584?logo=rust&amp;logoColor=black" alt="Rust"></a>
+    <a href="releases-and-citing.html"><img src="https://img.shields.io/badge/Cite-this_code-2563eb?logo=zenodo&amp;logoColor=white" alt="Cite this code"></a>
+    <a href="https://arung-northwestern-mofography-web-demo.hf.space/"><img src="https://img.shields.io/badge/Try-Web_demo-ff6b35?logo=huggingface&amp;logoColor=white" alt="Web demo"></a>
+    <a href="./"><img src="https://img.shields.io/badge/Documentation-read_the_docs-0ea5e9?logo=quarto&amp;logoColor=white&amp;style=for-the-badge" alt="Documentation"></a>
+  </p>
+  <p><strong><a href="./">Documentation: tutorials, function reference, install guide</a></strong></p>
   <p class="mg-jumps">
     <a href="#features">Features</a> ·
     <a href="#who">Who is it for?</a> ·
-    <a href="#cite">Cite</a> ·
-    <a href="#contributing">Contributing</a> ·
-    <a href="#acknowledgments">Acknowledgments</a>
+    <a href="#install">Install</a> ·
+    <a href="#quick-test">Quick test</a> ·
+    <a href="#tutorials">Tutorials</a> ·
+    <a href="#cite">Cite</a>
   </p>
   <div class="mg-media">
     <video autoplay="" muted="" loop="" playsinline="" preload="metadata" poster="assets/mofography_overview_poster.png" aria-label="Framework, pore segmentation, pore graph, and unfolded views">
@@ -395,12 +411,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <img class="mg-still" src="assets/mofography_overview_poster.png" alt="Framework, pore segmentation, pore graph, and unfolded views">
   </div>
 </div>
-<p><strong>Mofography</strong> segments the void space of periodic nanoporous materials (any structure with a valid unit cell, periodic in all three directions) into pockets and builds <strong>pore graphs</strong> from them. One segmentation gives you global and pocket-level textural properties, pore types, windows, and percolation, plus interactive 3D views and graph descriptors for screening and machine learning (see <a href="#features">Features</a>).</p>
+<p><strong>mofography</strong> segments the void space of periodic nanoporous materials into pockets and builds <strong>pore graphs</strong> from them. One segmentation gives you global and pocket-level textural properties, pore types, windows, and percolation, plus interactive 3D views and graph descriptors for screening and machine learning (see <a href="#features">Features</a>).</p>
 <p>Core numerics run in a <strong>Rust</strong> backend (<code>mgr_rust</code>) behind a <strong>Python</strong> API.</p>
-<p>The path from a CIF file to that graph is the <a href="./quick_start.html">Quick start</a>. To install, see the <a href="./install.html">install page</a>; all tutorials are in <a href="./learn.html">Learn</a> and every function is in <a href="./reference/index.html">Functions</a>.</p>
 <blockquote class="blockquote">
 <p><strong>Canonical code:</strong> <a href="https://github.com/mofography/mofography">mofography/mofography</a> · <strong>Latest release:</strong> <a href="https://github.com/mofography/mofography/releases/tag/2026.10.09.1"><code>2026.10.09.1</code></a> · branch <code>master</code></p>
 </blockquote>
+<hr>
 <section id="features" class="level2">
 <h2 class="anchored" data-anchor-id="features">Features</h2>
 <p>Everything below is available from the Python module. Global properties and pocket-level properties come from the same segmentation, so you can go from a material-level number down to the individual pore that produced it.</p>
@@ -416,57 +432,63 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><strong>Pore diameters</strong></td>
 <td>Largest cavity diameter (LCD), pore limiting diameter (PLD), and largest included sphere (LIS) along percolating pathways</td>
-<td><a href="./compute_pore_diameters.html">Compute pore diameters</a>, <a href="./pld_and_percolation.html">PLD and percolation</a></td>
+<td><a href="compute_pore_diameters.html">Compute pore diameters</a>, <a href="pld_and_percolation.html">PLD and percolation</a></td>
 </tr>
 <tr class="even">
 <td><strong>Surface area and void volume</strong></td>
 <td>Total (probe-center occupiable) and accessible (probe-center accessible) values, globally and per pocket</td>
-<td><a href="./surface_area.html">Surface area</a>, <a href="./property_calculation.html">Property calculation</a></td>
+<td><a href="surface_area.html">Surface area</a>, <a href="accessibility.html">Accessibility</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Pore size distributions</strong></td>
 <td>Global distributions, and pocket-wise distributions that do not undersample small pockets</td>
-<td><a href="./pore_size_distributions.html">Pore size distributions</a></td>
+<td><a href="pore_size_distributions.html">Pore size distributions</a></td>
 </tr>
 <tr class="even">
 <td><strong>Pocket segmentation</strong></td>
 <td>The void space split into convex pockets with periodic boundary conditions handled</td>
-<td><a href="./region_segmentation.html">Region segmentation</a>, <a href="./pbc_considerations.html">PBC considerations</a></td>
+<td><a href="region_segmentation.html">Region segmentation</a>, <a href="pbc_considerations.html">PBC considerations</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Pocket types</strong></td>
 <td>Fingerprinting of pockets by their local environment, to group chemically and geometrically similar pores</td>
-<td><a href="./pockets_detection.html">Pocket type detection</a></td>
+<td><a href="pockets_detection.html">Pocket type detection</a></td>
 </tr>
 <tr class="even">
 <td><strong>Pore windows</strong></td>
 <td>Detection of the windows that connect pockets, including across periodic boundaries</td>
-<td><a href="./connections_and_windows.html">Connections and windows</a>, <a href="./window_fingerprinting.html">Window fingerprinting</a></td>
+<td><a href="connections_and_windows.html">Connections and windows</a>, <a href="window_fingerprinting.html">Window fingerprinting</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Pore graphs</strong></td>
 <td>Pockets as nodes and windows as edges, annotated with local properties, as input for analysis and graph learning</td>
-<td><a href="./region_adjacency_graph.html">Region adjacency graph</a>, <a href="./PoroNet.html">PoroNet</a></td>
+<td><a href="region_adjacency_graph.html">Region adjacency graph</a>, <a href="PoroNet.html">Graph neural network model on pore graphs (PoroNet)</a></td>
 </tr>
 <tr class="even">
 <td><strong>Percolation</strong></td>
 <td>Percolation thresholds for a given probe, and 3D plots of the accessible, percolating clusters of pockets</td>
-<td><a href="./pld_and_percolation.html">PLD and percolation</a></td>
+<td><a href="pld_and_percolation.html">PLD and percolation</a></td>
 </tr>
 <tr class="odd">
 <td><strong>Visualization</strong></td>
 <td>Interactive 3D views of the framework, pore surfaces, pockets, and pore graphs</td>
-<td><a href="./framework_visualization_example.html">Visualization</a></td>
+<td><a href="framework_visualization_example.html">Visualization</a></td>
 </tr>
 <tr class="even">
 <td><strong>High throughput</strong></td>
 <td>Parallel characterization of whole databases with a Rust core</td>
-<td><a href="./hts_using_mofography.html">High-throughput characterization</a></td>
+<td><a href="hts_using_mofography.html">High-throughput characterization</a></td>
 </tr>
 </tbody>
 </table>
 <p>Not a Python user? The same core is available as a <strong>CLI</strong> (<a href="https://github.com/arung-northwestern/mgr_cli_py"><code>mgr_cli_py</code></a>) for terminal users and AI agents, and as a <strong>web app</strong> for anyone who prefers a GUI and does not code or use a terminal. Both expose a subset of the features above; see <a href="#who">Who should use what</a>.</p>
 <p>Using an AI coding agent? Copy <a href="https://github.com/mofography/mofography/blob/master/skills/mofography/SKILL.md"><code>skills/mofography/SKILL.md</code></a> into your agent’s skills folder (for Claude Code, <code>.claude/skills/mofography/</code>) so it knows the Python API, the textural-property and percolation functions, and common pitfalls.</p>
+<section id="render-mofography-meshes-in-blender-new" class="level3">
+<h3 class="anchored" data-anchor-id="render-mofography-meshes-in-blender-new">Render mofography meshes in Blender (new)</h3>
+<p>Cu-BTC (HKUST-1) in ball-and-stick, stick, and van der Waals styles. <a href="blender_rendering.html">Blender rendering tutorial</a>.</p>
+<p><a href="blender_rendering.html"><img src="images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"><img src="images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"><img src="images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"></a></p>
+<hr>
+</section>
 </section>
 <section id="who" class="level2">
 <h2 class="anchored" data-anchor-id="who">Who should use what?</h2>
@@ -487,13 +509,16 @@ flowchart TB
   E("&lt;b&gt;A few MOFs?&lt;/b&gt;")
   G("&lt;b&gt;Scripts / agents?&lt;/b&gt;")
   R("&lt;b&gt;Research / ML?&lt;/b&gt;")
+
   HF("&lt;b&gt;Web demo&lt;/b&gt; ③&lt;br/&gt;No install · hosted")
   CLI("&lt;b&gt;CLI + app&lt;/b&gt; ②&lt;br/&gt;Local · mgr_cli_py")
   LIB("&lt;b&gt;Library&lt;/b&gt; ①&lt;br/&gt;Fastest · this repo")
+
   V --&gt; HF
   E --&gt; CLI
   G --&gt; CLI
   R --&gt; LIB
+
   classDef ask fill:transparent,stroke:#94a3b8,stroke-width:1.5px,stroke-dasharray:4 3
   classDef hf fill:#f9731614,stroke:#f97316,stroke-width:2.5px
   classDef cli fill:#14b8a614,stroke:#14b8a6,stroke-width:2.5px
@@ -529,7 +554,7 @@ flowchart TB
 </tr>
 <tr class="even">
 <td><strong>Install</strong></td>
-<td>Clone + build <code>mgr_rust</code> (<a href="./install.html">install page</a>)</td>
+<td>Clone + build <code>mgr_rust</code> (<a href="#install">below</a>)</td>
 <td>Separate repo; <code>pip install -e .</code> + Rust (<a href="https://github.com/arung-northwestern/mgr_cli_py">README</a>)</td>
 <td>None — <a href="https://arung-northwestern-mofography-web-demo.hf.space/">open demo</a></td>
 </tr>
@@ -557,16 +582,17 @@ flowchart TB
 <p><strong>Tip:</strong> For serious work on medium/large cells, prefer <strong>①</strong> or <strong>②</strong> on your machine. Use <strong>③</strong> to explore the UI and export HTML; expect queueing at busy times.</p>
 </blockquote>
 <p><strong>Self-hosted web app:</strong> clone <a href="https://github.com/arung-northwestern/mgr_cli_py"><code>mgr_cli_py</code></a>, install, then run Streamlit interactive mode (see that repo’s README). It is <strong>not</strong> the same package as <code>pip install mofography</code> from this tree.</p>
+<hr>
 </section>
 <section id="cite" class="level2">
 <h2 class="anchored" data-anchor-id="cite">Cite this code</h2>
 <ul>
-<li><strong>Software:</strong> release tag <strong><code>2026.10.09.1</code></strong> + commit hash — <a href="./releases-and-citing.html">releases and citing</a>, <a href="https://github.com/mofography/mofography/blob/master/CITATION.cff">CITATION.cff</a>.</li>
-<li><strong>Main methods paper:</strong> A. Gopalan, C. Zheng, B. Azadpour, K. Shi, L. Sarkisov. <em>Advanced High-Throughput Characterization of Nanoporous Materials using Pore Graphs.</em> <em>ChemRxiv</em> 2026. <a href="https://doi.org/10.26434/chemrxiv.15011793/v1">doi:10.26434/chemrxiv.15011793/v1</a></li>
+<li><strong>Software:</strong> release tag <strong><code>2026.10.09.1</code></strong> + commit hash — <a href="releases-and-citing.html">docs/releases-and-citing.md</a>, <a href="https://github.com/mofography/mofography/blob/master/CITATION.cff">CITATION.cff</a>.</li>
+<li><strong>Main methods paper:</strong> A. Gopalan<em>, C. Zheng, B. Azadpour, K. Shi</em>, L. Sarkisov, “Advanced High-Throughput Characterization of Nanoporous Materials using Pore Graphs”. <em>ChemRxiv</em> 2026. <a href="https://doi.org/10.26434/chemrxiv.15011793/v1">doi:10.26434/chemrxiv.15011793/v1</a></li>
 <li><strong>Other relevant papers:</strong>
 <ul>
-<li><strong>Pore graph (machine learning):</strong> C. Zheng, A. Gopalan, K. Shi. <em>PoroNet: An Intrinsically Interpretable Pore Graph Neural Network for Resolving Pore-Level Adsorption in Metal–Organic Frameworks.</em> <em>J. Chem. Theory Comput.</em> 2026, 22 (11), 5716–5730. <a href="https://doi.org/10.1021/acs.jctc.6c00100">doi:10.1021/acs.jctc.6c00100</a></li>
-<li><strong>Software benchmark:</strong> C. Zheng, A. Gopalan, K. Shi. <em>Revisiting Percolation and Molecular Diffusion in Disordered Pore Networks.</em> <em>ChemRxiv</em>, 25 October 2026. <a href="https://doi.org/10.26434/chemrxiv.15011012/v1">doi:10.26434/chemrxiv.15011012/v1</a></li>
+<li><strong>[Pore graph]</strong>: C. Zheng, A. Gopalan, K. Shi<em>, “PoroNet: An Intrinsically Interpretable Pore Graph Neural Network for Resolving Pore-Level Adsorption in Metal–Organic Frameworks”. </em>J. Chem. Theory Comput.* 2026, 22 (11), 5716–5730. <a href="https://doi.org/10.1021/acs.jctc.6c00100">link</a></li>
+<li><strong>[Software benchmark]</strong>: C. Zheng, A. Gopalan, K. Shi<em>, “Revisiting Percolation and Molecular Diffusion in Disordered Pore Networks”. </em>Journal of Materials Chemistry A*, 2027. DOI: 10.1039/D6TA09314K. <a href="https://doi.org/10.1039/D6TA09314K">link</a></li>
 </ul></li>
 </ul>
 <details>
@@ -596,23 +622,141 @@ BibTeX
 <span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{<span class="ot">zheng2026percolation</span>,</span>
 <span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="dt">title</span>   = {Revisiting Percolation and Molecular Diffusion in Disordered Pore Networks},</span>
 <span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="dt">author</span>  = {Zheng, Chao and Gopalan, Arun and Shi, Kaihang},</span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span> = {ChemRxiv},</span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>    = {2026},</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span>     = {10.26434/chemrxiv.15011012/v1},</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">url</span>     = {https://doi.org/10.26434/chemrxiv.15011012/v1}</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="dt">journal</span> = {Journal of Materials Chemistry A},</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="dt">year</span>    = {2027},</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>  <span class="dt">doi</span>     = {10.1039/D6TA09314K},</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">url</span>     = {https://doi.org/10.1039/D6TA09314K}</span>
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> m</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.__version__, m.__git_revision__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
 </section>
-<section id="contributing" class="level2">
-<h2 class="anchored" data-anchor-id="contributing">Contributing and contributors</h2>
-<p>Bug reports, questions, and pull requests are welcome: open an <a href="https://github.com/mofography/mofography/issues">issue</a> or a pull request on <a href="https://github.com/mofography/mofography">mofography/mofography</a>. If you add a function or a tutorial, mark its status (go-to, alternate, legacy, …) so the <a href="./reference/index.html">reference</a> and the <a href="./choosing_functions.html">guide to choosing functions</a> stay accurate. Using an AI coding agent? See the <a href="https://github.com/mofography/mofography/blob/master/skills/mofography/SKILL.md">agent skill</a>.</p>
-<p><strong>Contributors:</strong> Arun Gopalan (lead developer), Chao Zheng, Kaihang Shi, Joe Manning. The method paper adds Behnam Azadpour and Lev Sarkisov as authors (see <a href="#cite">Cite this code</a>).</p>
+<section id="install" class="level2">
+<h2 class="anchored" data-anchor-id="install">Install the library</h2>
+<p>This repository is the <strong>full Python package</strong>. There is no PyPI wheel yet: you install dependencies, compile <strong><code>mgr_rust</code></strong> with <a href="https://www.maturin.rs/">maturin</a> in <strong>release</strong> mode (important for speed on your CPU), then <code>pip install -e .</code>.</p>
+<p><strong>Python:</strong> 3.10–3.12 (3.11 recommended) · <strong>Rust:</strong> <a href="https://rustup.rs/">rustup</a> · <strong>OS:</strong> Linux, macOS, Windows</p>
+<p><strong>Pin a paper/release checkout (optional):</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="one-command-linux-macos" class="level3">
+<h3 class="anchored" data-anchor-id="one-command-linux-macos">One command (Linux / macOS)</h3>
+<p><strong>A. Fresh sandbox with <a href="https://github.com/astral-sh/uv">uv</a></strong> (creates <code>.venv</code> in the clone):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>B. Active conda / venv</strong> (installs into the Python you already activated):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> pip-existing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Pin a release in the one-liner:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox <span class="at">--ref</span> 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>From an existing clone: <code>./scripts/install_mofography.sh --mode uv-sandbox</code> or <code>--mode pip-existing --repo-dir .</code></p>
+</section>
+<section id="windows-powershell" class="level3">
+<h3 class="anchored" data-anchor-id="windows-powershell">Windows (PowerShell)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>git clone https<span class="op">://</span>github<span class="op">.</span><span class="fu">com</span><span class="op">/</span>mofography<span class="op">/</span>mofography<span class="op">.</span><span class="fu">git</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> mofography</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>git checkout <span class="dv">2026.10</span><span class="op">.</span><span class="dv">09.1</span> <span class="co"># optional</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install_mofography<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="manual-steps-any-os" class="level3">
+<h3 class="anchored" data-anchor-id="manual-steps-any-os">Manual steps (any OS)</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> mgr_env python=3.11 <span class="at">-y</span> <span class="kw">&amp;&amp;</span> <span class="ex">conda</span> activate mgr_env <span class="co"># or your venv</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pymatgen ase dask networkx scikit-image scikit-learn plotly freud rdkit <span class="at">-y</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install maturin</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_rust <span class="kw">&amp;&amp;</span> <span class="ex">maturin</span> develop <span class="at">--release</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Verify:</strong> <code>python -c "import mgr_rust, mofography as m; print(m.__version__)"</code></p>
+<p>After <code>git pull</code>, rebuild Rust: <code>cd mgr_rust &amp;&amp; maturin develop --release</code></p>
+<p>More detail: <a href="rust_backend_documentation.html">docs/rust_backend_documentation.md</a>, <a href="install.html">install guide</a>.</p>
+<p>We do <strong>not</strong> ship prebuilt <code>mgr_rust</code> wheels per OS — local <code>--release</code> builds match your machine best.</p>
+<hr>
+</section>
+</section>
+<section id="quick-test" class="level2">
+<h2 class="anchored" data-anchor-id="quick-test">Quick test</h2>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mofography.cif_io <span class="im">import</span> read_cif_to_ase</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read_cif_to_ase(<span class="st">"examples/TestCIFs/P1-IRMOF-1.cif"</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Distance grid</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>dgrid <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing).astype(np.float32)</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Periodic segmentation: pockets, PBC merging, windows</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> mgr.do_periodic_segmentation_rust(</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    dgrid, atoms, spacing<span class="op">=</span>spacing,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    compute_connections<span class="op">=</span><span class="va">True</span>, return_dgrid<span class="op">=</span><span class="va">True</span>, disable_tqdm<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Pore graph (pockets = nodes, windows = edges)</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>rag <span class="op">=</span> mgr.rag_from_connections(seg[<span class="st">"connections"</span>], seg[<span class="st">"all_maxima"</span>])</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>See the full <a href="quick_start.html">Quick start</a> for pocket types, windows, and textural properties (LCD, PLD, surface area, void volume).</p>
+<p>Interactive <strong>Three.js HTML</strong> is not stored in this repo; export from the <strong>web demo</strong> or <a href="https://github.com/arung-northwestern/mgr_cli_py"><code>mgr_cli_py</code></a>, or regenerate with <code>examples/gen_*_threejs.py</code>.</p>
+<hr>
+</section>
+<section id="tutorials" class="level2">
+<h2 class="anchored" data-anchor-id="tutorials">Tutorials &amp; documentation</h2>
+<p><strong>Read the docs: <a href="./">mofography.github.io/mofography</a></strong>. The site has the tutorials below, the <a href="reference/">function reference</a>, and the install guide. GitHub shows <code>.qmd</code> tutorials as plain text, so read those on the website; the <code>.ipynb</code> notebooks render fine on GitHub.</p>
+<p>The list below mirrors the <a href="learn.html">Learn page</a>. To build the site locally, see <a href="#building-the-docs">Building the docs</a>.</p>
+<section id="basic-tutorials-recommended-order" class="level3">
+<h3 class="anchored" data-anchor-id="basic-tutorials-recommended-order">Basic tutorials (recommended order)</h3>
+<ol type="1">
+<li><a href="quick_start.html">Quick start</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/quick_start.qmd">source</a>) — CIF to pore graph, pocket types, windows, and textural properties <strong>(new)</strong></li>
+<li><a href="choosing_functions.html">Guide to choosing functions</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/choosing_functions.qmd">source</a>) — which function to call for each task <strong>(new)</strong></li>
+<li><a href="distance_grid.html">Distance grid</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/distance_grid.qmd">source</a>)</li>
+<li><a href="region_segmentation.html">Region segmentation</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/region_segmentation.qmd">source</a>)</li>
+<li><a href="pbc_considerations.html">PBC considerations</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/pbc_considerations.qmd">source</a>)</li>
+<li><a href="connections_and_windows.html">Connections and windows</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/connections_and_windows.qmd">source</a>)</li>
+<li><a href="region_adjacency_graph.html">Pore graph (region adjacency graph, RAG)</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/region_adjacency_graph.ipynb">source</a>)</li>
+<li><a href="compute_pore_diameters.html">Compute pore diameters</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/compute_pore_diameters.ipynb">source</a>)</li>
+<li><a href="surface_area.html">Surface area and void volume</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/surface_area.qmd">source</a>)</li>
+<li><a href="pld_and_percolation.html">PLD and percolation (winding method)</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/pld_and_percolation.ipynb">source</a>)</li>
+<li><a href="pore_size_distributions.html">Pore size distributions</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/pore_size_distributions.qmd">source</a>)</li>
+<li><a href="pockets_detection.html">Pocket type detection</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/pockets_detection.qmd">source</a>) <strong>(new)</strong></li>
+<li><a href="threejs_plotting.html">Three.js plotting</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/threejs_plotting.qmd">source</a>) <strong>(new)</strong></li>
+<li><a href="quick_structure_visualization.html">Basic structure visualization using Plotly</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/quick_structure_visualization.ipynb">source</a>)</li>
+</ol>
+</section>
+<section id="advanced-tutorials" class="level3">
+<h3 class="anchored" data-anchor-id="advanced-tutorials">Advanced tutorials</h3>
+<ul>
+<li><a href="mofdb_example.html">MOFDB example</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/mofdb_example.ipynb">source</a>)</li>
+<li><a href="hts_using_mofography.html">High-throughput characterization</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/hts_using_mofography.ipynb">source</a>)</li>
+<li><a href="PoroNet.html">Graph neural network model on pore graphs (PoroNet)</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/PoroNet.qmd">source</a>) <strong>(new)</strong></li>
+<li><a href="property_calculation.html">Advanced geometric and topological pore network properties</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/property_calculation.qmd">source</a>)</li>
+<li><a href="basic_structure_io.html">Structure analysis</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/basic_structure_io.ipynb">source</a>)</li>
+<li><a href="aromatic_ring_detection.html">Aromatic ring detection</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/aromatic_ring_detection.qmd">source</a>)</li>
+<li><a href="detect_functional_groups_in_dataset.html">Functional group detection</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/detect_functional_groups_in_dataset.ipynb">source</a>)</li>
+<li><a href="framework_visualization_example.html">Advanced structure visualization</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/framework_visualization_example.ipynb">source</a>)</li>
+<li><a href="blender_rendering.html">Render pores and frameworks in Blender</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/blender_rendering.qmd">source</a>) <strong>(new)</strong></li>
+<li><a href="plot_subset_as_mesh_tutorial.html">Framework subset visualization</a> (<a href="https://github.com/mofography/mofography/blob/master/docs/plot_subset_as_mesh_tutorial.ipynb">source</a>)</li>
+</ul>
+<p><strong>Deeper knowledge</strong> (parameter tuning, distance-grid and watershed backends, accessibility methods, and more) is on the <a href="learn.html#deeper-knowledge">Learn page of the docs</a>; see the website for the full list.</p>
+<p>Also: <a href="install.html">install</a>, <a href="cli_quickstart.html">CLI quick start</a>, <a href="reference/">API reference</a>.</p>
+<hr>
+</section>
+</section>
+<section id="building-the-docs" class="level2">
+<h2 class="anchored" data-anchor-id="building-the-docs">Building the docs</h2>
+<p>To build the website locally, or update the live GitHub Pages site (<code>gh-pages</code> branch, manual deploy), see <a href="https://github.com/mofography/mofography/blob/master/BUILDING_DOCS.md">BUILDING_DOCS.md</a>.</p>
+<hr>
+</section>
+<section id="releases-metadata" class="level2">
+<h2 class="anchored" data-anchor-id="releases-metadata">Releases &amp; metadata</h2>
+<p>Calendar-version tags and collaborator citations: <a href="releases-and-citing.html">docs/releases-and-citing.md</a>. Maintainer TODOs (Zenodo, <code>mgr_cli_py</code> links): <a href="https://github.com/mofography/mofography/blob/master/docs/PAPER_METADATA_TODO.md">docs/PAPER_METADATA_TODO.md</a>.</p>
+<hr>
 </section>
 <section id="acknowledgments" class="level2">
-<h2 class="anchored" data-anchor-id="acknowledgments">Acknowledgments</h2>
+<h2 class="anchored" data-anchor-id="acknowledgments">Acknowledgements</h2>
 <p>This material is based upon work supported by the ACS Petroleum Research Fund under Doctoral New Investigator Grant 68604-DNI6 and NSF CAREER Award No.&nbsp;2543449.</p>
+<hr>
+</section>
+<section id="copyright" class="level2">
+<h2 class="anchored" data-anchor-id="copyright">Copyright</h2>
+<p>Copyright © 2022–2026, Arun Gopalan and contributors. <a href="https://github.com/mofography/mofography/blob/master/LICENSE">BSD-3-Clause</a>.</p>
 <p>Scaffolding from the <a href="https://github.com/molssi/cookiecutter-cms">MolSSI Python Cookiecutter</a>.</p>
 
 
