@@ -182,7 +182,7 @@ print(m.__version__)
 | [**3. Native build**](#install-native) | You want to tune for your exact CPU | Yes (fetched by the build if missing) | Downloads the source package and compiles `mgr_rust` with your CPU's instruction set. |
 | [**4. Manual**](#install-manual) | You are developing, or manage your own conda env | Yes | The steps of option 2, run by hand. |
 
-> **Speed note:** options 1, 2 and 4 compile `mgr_rust` for a generic baseline CPU. The install script builds on your machine but is **not** faster than the pip wheel by default. On x86-64, a CPU-specific build (option 3) ran the distance-grid kernel about 1.6x faster and pore-size sampling 1.3–1.4x faster in our CI benchmark (AMD EPYC, Linux); segmentation, which dominated the run time, was about the same. To get that with options 2 or 4, set `RUSTFLAGS="-C target-cpu=native"` before building.
+> **Speed note:** options 1, 2 and 4 compile `mgr_rust` for a generic baseline CPU. The install script builds on your machine but is **not** faster than the pip wheel by default. On x86-64, a CPU-specific build (option 3) ran the distance-grid kernel about 1.6x faster and pore-size sampling 1.3–1.8x faster in our CI benchmarks (Linux, AMD EPYC and Intel Xeon); segmentation, which dominated the run time, was about the same. To get that with options 2 or 4, set `RUSTFLAGS="-C target-cpu=native"` before building.
 
 <a id="install-pypi"></a>
 
