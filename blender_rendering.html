@@ -353,10 +353,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#prepare-cu-btc" id="toc-prepare-cu-btc" class="nav-link active" data-scroll-target="#prepare-cu-btc">Prepare Cu-BTC</a></li>
+  <li><a href="#prepare-cu-btc" id="toc-prepare-cu-btc" class="nav-link active" data-scroll-target="#prepare-cu-btc">Prepare Cu-BTC (HKUST-1)</a></li>
   <li><a href="#render-cu-btc-in-perspective" id="toc-render-cu-btc-in-perspective" class="nav-link" data-scroll-target="#render-cu-btc-in-perspective">Render Cu-BTC in perspective</a></li>
   <li><a href="#adjust-the-camera-lighting-and-materials" id="toc-adjust-the-camera-lighting-and-materials" class="nav-link" data-scroll-target="#adjust-the-camera-lighting-and-materials">Adjust the camera, lighting, and materials</a></li>
   <li><a href="#render-irmof-1-in-orthographic-projection" id="toc-render-irmof-1-in-orthographic-projection" class="nav-link" data-scroll-target="#render-irmof-1-in-orthographic-projection">Render IRMOF-1 in orthographic projection</a></li>
+  <li><a href="#render-lta-96-zeolite" id="toc-render-lta-96-zeolite" class="nav-link" data-scroll-target="#render-lta-96-zeolite">Render LTA-96 zeolite</a></li>
   <li><a href="#open-and-edit-the-blender-scene" id="toc-open-and-edit-the-blender-scene" class="nav-link" data-scroll-target="#open-and-edit-the-blender-scene">Open and edit the Blender scene</a>
   <ul class="collapse">
   <li><a href="#add-text-annotations" id="toc-add-text-annotations" class="nav-link" data-scroll-target="#add-text-annotations">Add text annotations</a></li>
@@ -395,7 +396,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Render periodic pore surfaces alongside the atomic framework, then open the scene in Blender to adjust it or export a 3D model.</p>
 <section id="prepare-cu-btc" class="level2">
-<h2 class="anchored" data-anchor-id="prepare-cu-btc">Prepare Cu-BTC</h2>
+<h2 class="anchored" data-anchor-id="prepare-cu-btc">Prepare Cu-BTC (HKUST-1)</h2>
 <p>From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later. Put the Blender executable on your PATH or replace <code>blender</code> in the commands with its full path.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install scikit-image</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif <span class="dt">\</span></span>
@@ -527,10 +528,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  outputs/irmof-1/geometry.json <span class="at">--output-dir</span> outputs/irmof-1 <span class="dt">\</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--projection</span> orthographic <span class="at">--camera-position</span> <span class="at">-42</span> <span class="at">-57</span> 38 <span class="at">--ortho-scale</span> 48</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
+<section id="render-lta-96-zeolite" class="level2">
+<h2 class="anchored" data-anchor-id="render-lta-96-zeolite">Render LTA-96 zeolite</h2>
+<p>The LTA-96 example uses the same 0.25 Å grid and 1.2 Å probe as Cu-BTC. The stick view shows the aluminosilicate framework and open channels where they intersect the unit cell.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/lta-96-blender-stick.webp" class="img-fluid figure-img" style="width:65.0%" alt="LTA-96 zeolite in perspective with a stick framework, colored pore surfaces, and labeled lattice directions"></p>
+<figcaption>LTA-96 in perspective</figcaption>
+</figure>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/pore_blender/prepare.py examples/TestCIFs/LTA-96.cif <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spacing</span> 0.25 <span class="at">--probe-radius</span> 1.2 <span class="at">--output</span> outputs/lta-96/geometry.json</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">blender</span> <span class="at">--background</span> <span class="at">--python-exit-code</span> 1 <span class="at">--python</span> examples/pore_blender/render.py <span class="at">--</span> <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  outputs/lta-96/geometry.json <span class="at">--output-dir</span> outputs/lta-96 <span class="at">--style</span> stick <span class="dt">\</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--projection</span> perspective <span class="at">--camera-position</span> <span class="at">-42</span> <span class="at">-57</span> 38 <span class="at">--samples</span> 24 <span class="at">--resolution</span> 960</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
 <section id="open-and-edit-the-blender-scene" class="level2">
 <h2 class="anchored" data-anchor-id="open-and-edit-the-blender-scene">Open and edit the Blender scene</h2>
 <p>Run this command after rendering the Cu-BTC example, or use <strong>File → Open</strong> in Blender and select the generated file.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">blender</span> outputs/cu-btc/pore-framework.blend</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">blender</span> outputs/cu-btc/pore-framework.blend</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>On macOS, you can also run <code>open -a Blender outputs/cu-btc/pore-framework.blend</code>. Use the view-layer selector at the top right to change framework styles. In the Outliner, toggle <strong>Unit cell and lattice directions</strong>, <strong>Aromatic rings and highlights</strong>, or individual pockets. Use <strong>Material Properties</strong> to adjust opacity, <strong>Camera Data Properties</strong> to change the projection, and the <strong>Studio</strong> collection to find the three area lights.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
