@@ -6,6 +6,7 @@ contract the Cartesian Hessian as H_f = J^T H_r J with J_ab = cell[a, b]; a prev
 (egrid_tricubic_common.rs), which is detected here in orthogonal AND triclinic cells.
 """
 import itertools
+import math
 import numpy as np
 import pytest
 from ase.geometry import cellpar_to_cell
@@ -55,5 +56,41 @@ def test_derivative_channels_match_analytic_lj(par):
         for c, (w, s) in enumerate(zip(want, sc), start=1):
             got = g[c][idx]; ref = w * s
             assert got == pytest.approx(ref, rel=2e-3, abs=1e-5 * s), (par, idx, c, got, ref)
+        checked += 1
+    assert checked > 15
+
+
+def _coulomb(f, cell, atom_f, q=0.7):
+    """Direct Wolf DSF potential (K) at fractional f, as in coulomb_wolf.rs, with the default alpha = 4 / cutoff."""
+    d = (f - atom_f)[None, :] + SH; r = np.linalg.norm(d @ cell.T, axis=1); r = r[r < CUT]
+    alpha = 4.0 / CUT; shift = math.erfc(alpha * CUT) / CUT
+    slope = shift / CUT + 2 * alpha * math.exp(-(alpha * CUT) ** 2) / math.sqrt(math.pi) / CUT
+    return float(sum(138935.4834964017 * q * (math.erfc(alpha * x) / x - shift + slope * (x - CUT)) for x in r))
+
+
+@pytest.mark.parametrize("kernel", ["lj", "coulomb"])
+def test_derivative_channels_general_cell(kernel):
+    """Full 3x3 cell (no zero components), unequal grid sizes and extents below 1."""
+    cell = np.array([[16.0, 2.1, -1.7], [1.3, 17.0, 2.4], [-2.2, 1.1, 18.0]]); atom = np.array([[0.02, -0.03, 0.01]])
+    n = (9, 11, 13); extent = (0.75, 0.5, 1.0); ext = dict(extent_x=extent[0], extent_y=extent[1], extent_z=extent[2])
+    if kernel == "lj":
+        out = mgr_rust.egrid_tricubic_from_atoms(atom, cell, np.array([EPS]), np.array([SIG]), *n, CUT, **ext)
+        energy = _energy
+    else:
+        out = mgr_rust.coulomb_tricubic_from_atoms(atom, cell, np.array([0.7]), *n, CUT, **ext)
+        energy = _coulomb
+    g = np.asarray(out).reshape(8, *n); step = [e / (m - 1) for e, m in zip(extent, n)]
+    fun = lambda f: energy(f, cell, atom[0])
+    axes = [(0,), (1,), (2,), (0, 1), (0, 2), (1, 2), (0, 1, 2)]
+    h = {1: 1e-3, 2: 2e-3, 3: 2e-3}
+    checked = 0
+    for idx in itertools.product(*(range(m) for m in n)):
+        f = -0.5 + np.array(idx) * np.array(step)
+        d = (f - atom[0])[None, :] + SH
+        if not (3.4 < np.linalg.norm(d @ cell.T, axis=1).min() < 5.0): continue
+        assert g[0][idx] == pytest.approx(fun(f), rel=1e-8, abs=1e-8)
+        for c, ax in enumerate(axes, start=1):
+            s = np.prod([step[a] for a in ax]); ref = _fd(fun, f, ax, h[len(ax)]) * s
+            assert g[c][idx] == pytest.approx(ref, rel=2e-3, abs=1e-4 * s), (kernel, idx, c)
         checked += 1
     assert checked > 15
