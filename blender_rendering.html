@@ -400,12 +400,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later. Put the Blender executable on your PATH or replace <code>blender</code> in the commands with its full path.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install scikit-image</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif <span class="dt">\</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spacing</span> 0.25 <span class="at">--probe-radius</span> 1.2 <span class="at">--output</span> outputs/cu-btc/geometry.json</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spacing</span> 0.25 <span class="at">--probe-radius</span> 1.2 <span class="at">--cell-origin</span> cif <span class="at">--output</span> outputs/cu-btc/geometry.json</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The <a href="https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py">geometry script</a> extracts the 1.2 Å clearance isosurface using the same meshing routine as the Three.js viewer. Segmentation labels color the surface. Where a channel intersects a cell face, the mesh ends at the cut and the opening stays visible. Atoms added across the cell boundary complete bonds. The <a href="https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py">Blender script</a> adds a labeled unit cell and outlines and translucent fills for aromatic rings.</p>
 </section>
 <section id="render-cu-btc-in-perspective" class="level2">
 <h2 class="anchored" data-anchor-id="render-cu-btc-in-perspective">Render Cu-BTC in perspective</h2>
-<p>Perspective and the unit-cell guides are enabled by default. The three views show the same pockets in ball and stick, stick, and opaque van der Waals spheres.</p>
+<p>Perspective and the unit-cell guides are enabled by default. The three views show the same pockets in ball and stick, stick, and opaque van der Waals spheres. <code>--cell-origin cif</code> keeps the unit-cell cut used by the interactive viewer. To reproduce a surface exported at a 1.0 Å threshold and 0.5 Å grid spacing, pass <code>--probe-radius 1.0 --spacing 0.5</code> during preparation.</p>
 <div class="quarto-layout-panel" data-layout-ncol="3">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
@@ -484,7 +484,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Set the grid spacing and probe radius in <code>prepare.py</code> and rerun it when changing the pocket geometry. Render settings reuse the same geometry file.</p>
+<p>For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Rerun <code>prepare.py</code> when changing the grid spacing, probe radius, or cell cut. <code>--cell-origin shifted</code> (the default) moves the cut by about a quarter cell to show different pore cross-sections at the faces. Render settings reuse the same geometry file.</p>
 <p>This preview uses the stick framework, translucent pore surfaces, and a custom background gradient.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">blender</span> <span class="at">--background</span> <span class="at">--python-exit-code</span> 1 <span class="at">--python</span> examples/pore_blender/render.py <span class="at">--</span> <span class="dt">\</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  outputs/cu-btc/geometry.json <span class="at">--output-dir</span> outputs/cu-btc-gradient <span class="at">--style</span> stick <span class="dt">\</span></span>
@@ -530,17 +530,39 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="render-lta-96-zeolite" class="level2">
 <h2 class="anchored" data-anchor-id="render-lta-96-zeolite">Render LTA-96 zeolite</h2>
-<p>The LTA-96 example uses the same 0.25 Å grid and 1.2 Å probe as Cu-BTC. The stick view shows the aluminosilicate framework and open channels where they intersect the unit cell.</p>
+<p>The LTA-96 example uses the same 0.25 Å grid and 1.2 Å probe as Cu-BTC and preserves the CIF cell cut. All three views show the aluminosilicate framework and pore surfaces.</p>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/tutorials/lta-96-blender-stick.webp" class="img-fluid figure-img" style="width:65.0%" alt="LTA-96 zeolite in perspective with a stick framework, colored pore surfaces, and labeled lattice directions"></p>
-<figcaption>LTA-96 in perspective</figcaption>
+<p><img src="images/tutorials/lta-96-blender-ball-and-stick.webp" class="img-fluid figure-img" alt="LTA-96 pore surfaces and ball-and-stick framework with labeled lattice directions"></p>
+<figcaption>Ball and stick</figcaption>
 </figure>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/pore_blender/prepare.py examples/TestCIFs/LTA-96.cif <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spacing</span> 0.25 <span class="at">--probe-radius</span> 1.2 <span class="at">--output</span> outputs/lta-96/geometry.json</span>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/lta-96-blender-stick.webp" class="img-fluid figure-img" alt="LTA-96 pore surfaces and stick framework with labeled lattice directions"></p>
+<figcaption>Stick</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/lta-96-blender-space-filling.webp" class="img-fluid figure-img" alt="LTA-96 pore surfaces and space-filling framework with labeled lattice directions"></p>
+<figcaption>Opaque van der Waals spheres</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> examples/pore_blender/prepare.py examples/TestCIFs/LTA96.cif <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--spacing</span> 0.25 <span class="at">--probe-radius</span> 1.2 <span class="at">--cell-origin</span> cif <span class="at">--output</span> outputs/lta-96/geometry.json</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="ex">blender</span> <span class="at">--background</span> <span class="at">--python-exit-code</span> 1 <span class="at">--python</span> examples/pore_blender/render.py <span class="at">--</span> <span class="dt">\</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  outputs/lta-96/geometry.json <span class="at">--output-dir</span> outputs/lta-96 <span class="at">--style</span> stick <span class="dt">\</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  outputs/lta-96/geometry.json <span class="at">--output-dir</span> outputs/lta-96 <span class="at">--style</span> all <span class="dt">\</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--projection</span> perspective <span class="at">--camera-position</span> <span class="at">-42</span> <span class="at">-57</span> 38 <span class="at">--samples</span> 24 <span class="at">--resolution</span> 960</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="open-and-edit-the-blender-scene" class="level2">
@@ -550,8 +572,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>On macOS, you can also run <code>open -a Blender outputs/cu-btc/pore-framework.blend</code>. Use the view-layer selector at the top right to change framework styles. In the Outliner, toggle <strong>Unit cell and lattice directions</strong>, <strong>Aromatic rings and highlights</strong>, or individual pockets. Use <strong>Material Properties</strong> to adjust opacity, <strong>Camera Data Properties</strong> to change the projection, and the <strong>Studio</strong> collection to find the three area lights.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="images/tutorials/blender-cu-btc-scene.webp" class="img-fluid figure-img" alt="Blender window showing the Cu-BTC stick framework, pockets, and cell guides"></p>
-<figcaption>The Cu-BTC stick scene open in Blender.</figcaption>
+<p><img src="images/tutorials/blender-cu-btc-scene.webp" class="img-fluid figure-img" alt="Blender window showing the viewport, Outliner, and scene controls"></p>
+<figcaption>An earlier Cu-BTC preview showing the Blender workspace and scene collections.</figcaption>
 </figure>
 </div>
 <section id="add-text-annotations" class="level3">
