@@ -30,7 +30,12 @@ parser.add_argument("--bond-scale", type=float, default=1, help="Bond cylinder r
 parser.add_argument("--atom-opacity", type=float, default=1)
 parser.add_argument("--bond-opacity", type=float, default=1)
 parser.add_argument("--surface-opacity", type=float, default=1)
-parser.add_argument("--show-cell", action="store_true", help="Draw the lattice edges and labeled a, b, c directions")
+cell_options = parser.add_mutually_exclusive_group()
+cell_options.add_argument("--show-cell", dest="show_cell", action="store_true", default=True,
+                          help="Draw the lattice edges and labeled a, b, c directions (default)")
+cell_options.add_argument("--no-cell", dest="show_cell", action="store_false", help="Hide the lattice guides")
+parser.add_argument("--background", help="Solid or bottom background color as RRGGBB")
+parser.add_argument("--background-top", help="Top gradient color as RRGGBB, used with --background")
 parser.add_argument("--no-rings", action="store_true", help="Hide aromatic outlines and highlights")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 for option in ("resolution", "samples", "lens", "ortho_scale", "atom_scale", "bond_scale"):
@@ -47,11 +52,20 @@ for option in ("camera_position", "camera_target", "key_position", "fill_positio
         parser.error(f"--{option.replace('_', '-')} must contain finite coordinates")
 if tuple(args.camera_position) == tuple(args.camera_target):
     parser.error("--camera-position and --camera-target must differ")
+for option in ("background", "background_top"):
+    color = getattr(args, option)
+    if color is not None:
+        color = color.removeprefix("#")
+        if len(color) != 6 or any(digit not in "0123456789abcdefABCDEF" for digit in color):
+            parser.error(f"--{option.replace('_', '-')} takes a six-digit hex color")
+        setattr(args, option, color)
+if args.background_top and not args.background:
+    parser.error("--background-top requires --background")
 root = args.output_dir.resolve()
 root.mkdir(parents=True, exist_ok=True)
 data = json.loads(args.geometry.read_text())
 if args.show_cell and "cell" not in data:
-    parser.error("--show-cell requires lattice vectors. Regenerate the geometry with prepare.py.")
+    parser.error("Unit-cell guides require lattice vectors. Regenerate the geometry with prepare.py or pass --no-cell.")
 cell_scale = max(data["cell_lengths"]) / 25.832
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -252,6 +266,53 @@ obj.location = Vector(args.camera_position) * cell_scale
 aim(obj, Vector(args.camera_target) * cell_scale)
 camera.lens = args.lens
 camera.ortho_scale = args.ortho_scale * cell_scale
+
+
+if args.background:
+    # Keep world lighting independent of the camera backdrop.
+    floor.hide_render = True
+    nodes = scene.world.node_tree.nodes
+    links = scene.world.node_tree.links
+    backdrop = nodes.new("ShaderNodeBackground")
+    backdrop.inputs["Color"].default_value = (*srgb(args.background), 1)
+    if args.background_top:
+        coordinates = nodes.new("ShaderNodeTexCoord")
+        vertical = nodes.new("ShaderNodeSeparateXYZ")
+        links.new(coordinates.outputs["Window"], vertical.inputs[0])
+        colors = nodes.new("ShaderNodeMixRGB")
+        colors.inputs[1].default_value = (*srgb(args.background), 1)
+        colors.inputs[2].default_value = (*srgb(args.background_top), 1)
+        links.new(vertical.outputs["Y"], colors.inputs[0])
+        links.new(colors.outputs[0], backdrop.inputs["Color"])
+    light_path = nodes.new("ShaderNodeLightPath")
+    world_mix = nodes.new("ShaderNodeMixShader")
+    links.new(light_path.outputs["Is Camera Ray"], world_mix.inputs[0])
+    links.new(nodes.get("Background").outputs[0], world_mix.inputs[1])
+    links.new(backdrop.outputs[0], world_mix.inputs[2])
+    links.new(world_mix.outputs[0], nodes.get("World Output").inputs[0])
+
+
+def guide_material(name, color, emission=.65):
+    surface = material(name, color, roughness=.6)
+    shader = surface.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Emission Color"].default_value = (*color, 1)
+    shader.inputs["Emission Strength"].default_value = emission
+    return surface
+
+def draw_segments(name, segments, width, surface, target):
+    curve = bpy.data.curves.new(name, "CURVE")
+    curve.dimensions = "3D"
+    curve.bevel_depth = width * cell_scale
+    curve.bevel_resolution = 2
+    for start, end in segments:
+        spline = curve.splines.new("POLY")
+        spline.points.add(1)
+        spline.points[0].co = (*start, 1)
+        spline.points[1].co = (*end, 1)
+    curve.materials.append(surface)
+    target.objects.link(bpy.data.objects.new(name, curve))
+
+
 def cell_guides(vectors, camera_obj):
     guides = collection("Unit cell and lattice directions")
     origin = -(vectors[0] + vectors[1] + vectors[2]) / 2
@@ -261,32 +322,12 @@ def cell_guides(vectors, camera_obj):
     }
     floor.location.z = min(floor.location.z, min(point.z for point in corners.values()) - 1.4 * cell_scale)
 
-    def guide_material(name, color):
-        surface = material(name, color, roughness=.6)
-        shader = surface.node_tree.nodes.get("Principled BSDF")
-        shader.inputs["Emission Color"].default_value = (*color, 1)
-        shader.inputs["Emission Strength"].default_value = .65
-        return surface
-
-    def draw_segments(name, segments, width, surface):
-        curve = bpy.data.curves.new(name, "CURVE")
-        curve.dimensions = "3D"
-        curve.bevel_depth = width * cell_scale
-        curve.bevel_resolution = 2
-        for start, end in segments:
-            spline = curve.splines.new("POLY")
-            spline.points.add(1)
-            spline.points[0].co = (*start, 1)
-            spline.points[1].co = (*end, 1)
-        curve.materials.append(surface)
-        guides.objects.link(bpy.data.objects.new(name, curve))
-
     edges = [
         (start, corners[bits[:axis] + (1,) + bits[axis + 1:]])
         for bits, start in corners.items() for axis, bit in enumerate(bits)
         if bit == 0
     ]
-    draw_segments("Cell edges", edges, .045, guide_material("Cell edges", (.42, .51, .62)))
+    draw_segments("Cell edges", edges, .045, guide_material("Cell edges", (.42, .51, .62)), guides)
     # Anchor the arrows at one corner. Extending them beyond the box leaves room for labels.
     for axis, vector, color in zip("abc", vectors, ((.93, .23, .16), (.19, .74, .28), (.22, .62, 1))):
         direction = vector.normalized()
@@ -294,7 +335,7 @@ def cell_guides(vectors, camera_obj):
         arrow_length = .78 * cell_scale
         surface = guide_material(f"Lattice {axis}", color)
         shaft_end = tip - direction * arrow_length
-        draw_segments(f"{axis} direction", [(origin, shaft_end)], .078, surface)
+        draw_segments(f"{axis} direction", [(origin, shaft_end)], .078, surface, guides)
         bpy.ops.mesh.primitive_cone_add(
             vertices=16, radius1=.24 * cell_scale, radius2=0, depth=arrow_length,
             location=tip - direction * arrow_length / 2,
@@ -319,6 +360,25 @@ def cell_guides(vectors, camera_obj):
 
 if args.show_cell:
     cell_guides(tuple(map(Vector, data["cell"])), obj)
+
+graph = data.get("pore_graph")
+if graph and graph["segments"]:
+    graph_collection = collection("Pore graph and windows")
+    draw_segments("Pore graph edges", graph["segments"], .07,
+                  guide_material("Pore graph edges", (.74, .40, .03), .8), graph_collection)
+
+    def graph_markers(name, points, size, color, offsets):
+        rotation = obj.rotation_euler.to_matrix()
+        corners = [rotation @ Vector((x, y, 0)) * (size * cell_scale) for x, y in offsets]
+        vertices = [Vector(point) + corner for point in points for corner in corners]
+        faces = [tuple(range(index, index + 4)) for index in range(0, len(vertices), 4)]
+        if faces:
+            mesh_object(name, vertices, faces, guide_material(name, color, .9), graph_collection)
+
+    graph_markers("Pore maxima", graph["maxima"], .24, (.04, .64, .95),
+                  ((-1, -1), (1, -1), (1, 1), (-1, 1)))
+    graph_markers("Pore windows", graph["windows"], .30, (1, .19, .025),
+                  ((0, -1), (1, 0), (0, 1), (-1, 0)))
 
 for screen in bpy.data.screens:
     for area in screen.areas:

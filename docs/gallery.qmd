@@ -285,7 +285,7 @@ See [Three.js plotting](threejs_plotting.qmd) for the full set of layers and the
 
 ## Blender renders
 
-IRMOF-1 with an orthographic camera and Cu-BTC in perspective with labeled unit-cell directions. Both use a 0.25 Å grid. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
+IRMOF-1 with an orthographic camera and Cu-BTC in perspective with labeled unit-cell directions. Both use a 0.25 Å grid and show the unit cell and its lattice directions. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
 
 ### IRMOF-1
 

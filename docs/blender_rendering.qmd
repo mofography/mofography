@@ -1,54 +1,26 @@
 ---
 title: "Render pores and frameworks in Blender"
 description: "Turn a CIF into an editable Blender scene with pore surfaces, framework styles, aromatic rings, and lattice directions."
-image: images/tutorials/irmof-1-ball-and-stick.webp
+image: images/tutorials/cu-btc-blender-ball-and-stick.webp
 ---
 
 Render periodic pore surfaces alongside the atomic framework, then open the scene in Blender to adjust it or export a 3D model.
 
-## Prepare the geometry
+## Prepare Cu-BTC
 
-From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later and put its executable on your PATH, or replace `blender` below with the full executable path.
+From the repository root, activate the mofography Python environment and install scikit-image. Use Blender 4.5 or later. Put the Blender executable on your PATH or replace `blender` in the commands with its full path.
 
 ```bash
 python -m pip install scikit-image
-python examples/pore_blender/prepare.py examples/TestCIFs/P1-IRMOF-1.cif \
-  --spacing 0.25 --probe-radius 1.2 --output outputs/irmof-1/geometry.json
+python examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif \
+  --spacing 0.25 --probe-radius 1.2 --output outputs/cu-btc/geometry.json
 ```
 
-The [geometry script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py) computes the periodic distance grid and segments it into pockets. The pocket meshes show the parts of each labeled region with at least 1.2 Å of clearance. The framework includes atoms added across the cell boundary to complete bonds. Aromatic rings are outlined and filled with a translucent highlight.
+The [geometry script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py) builds meshes from the parts of each periodic pocket with at least 1.2 Å of clearance. Atoms added across the cell boundary complete bonds. The [Blender script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py) adds a unit-cell box with labeled lattice directions and outlines and translucent fills for aromatic rings.
 
-## Render IRMOF-1
+## Render Cu-BTC in perspective
 
-These examples use an orthographic camera and a 0.25 Å grid (104 × 104 × 104). Each command calls the same [Blender script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py) with a different framework style.
-
-::: {layout-ncol=3}
-
-![Ball and stick](images/tutorials/irmof-1-ball-and-stick.webp){fig-alt="IRMOF-1 pore surfaces with a ball-and-stick framework and aromatic highlights"}
-
-![Stick](images/tutorials/irmof-1-stick.webp){fig-alt="IRMOF-1 pore surfaces with thin bonds and aromatic highlights"}
-
-![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp){fig-alt="IRMOF-1 pore surfaces visible between opaque framework spheres"}
-
-:::
-
-Use a separate output directory per command to keep the three saved scenes. Use `--style all` (the default) to generate all three PNGs and one editable scene in a single run.
-
-```bash
-blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
-  outputs/irmof-1/geometry.json --projection orthographic --style ball_and_stick \
-  --output-dir outputs/irmof-1/ball-and-stick
-blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
-  outputs/irmof-1/geometry.json --projection orthographic --style stick \
-  --output-dir outputs/irmof-1/stick
-blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
-  outputs/irmof-1/geometry.json --projection orthographic --style space_filling \
-  --output-dir outputs/irmof-1/space-filling
-```
-
-## Render Cu-BTC with the unit cell
-
-Perspective is the default projection. The commands below use it explicitly and draw the cell outline and labeled crystallographic directions. A shorter focal length shows more of the scene.
+Perspective and the unit-cell guides are enabled by default. The three views show the same pockets in ball and stick, stick, and opaque van der Waals spheres.
 
 ::: {layout-ncol=3}
 
@@ -61,12 +33,12 @@ Perspective is the default projection. The commands below use it explicitly and 
 :::
 
 ```bash
-python examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif \
-  --spacing 0.25 --probe-radius 1.2 --output outputs/cu-btc/geometry.json
 blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
   outputs/cu-btc/geometry.json --output-dir outputs/cu-btc --projection perspective \
-  --camera-position -42 -57 38 --show-cell --samples 16 --resolution 780
+  --camera-position -42 -57 38 --samples 16 --resolution 780
 ```
+
+The default `--style all` renders all three PNGs. Pass `--style ball_and_stick`, `--style stick`, or `--style space_filling` to render one image. Every run writes an editable `pore-framework.blend`.
 
 ## Adjust the camera, lighting, and materials
 
@@ -78,10 +50,45 @@ Camera and light positions are Cartesian coordinates relative to the centered sc
 | Lighting | `--key-position X Y Z`, `--fill-position X Y Z`, and `--rim-position X Y Z` move the three area lights. `--ambient-strength` sets world lighting, with a default of 0.42. |
 | Framework radii | `--atom-scale` and `--bond-scale` multiply the style's sphere and cylinder radii. |
 | Opacity | `--atom-opacity`, `--bond-opacity`, and `--surface-opacity` independently set opacity from 0 (transparent) to 1 (opaque, the default). |
-| Overlays | `--show-cell` draws the lattice edges and the **a**, **b**, and **c** arrows. `--no-rings` hides aromatic outlines and fills using the same prepared geometry. |
+| Background | `--background RRGGBB` uses a solid color in place of the studio floor. Add `--background-top RRGGBB` for a vertical gradient. The ambient light still uses its own strength. |
+| Overlays | `--no-cell` hides the lattice outline and **a**, **b**, **c** arrows. `--no-rings` hides the aromatic outlines and fills. |
+| Pore graph | Pass `--pore-graph` to `prepare.py` to add nearby maxima, edges, and their windows. Add `--graph-window-radius 2.5` to retain windows at least 2.5 Å in radius. The default minimum is the probe radius. |
 | Preview quality | `--resolution 600 --samples 12` produces a quicker draft. Cycles uses the CPU by default. Add `--device metal` on Apple Silicon to render on the GPU. |
 
 For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Set the grid spacing and probe radius in `prepare.py` and rerun it when changing the pocket geometry. Render settings reuse the same geometry file.
+
+This preview uses the stick framework, translucent pore surfaces, and a custom background gradient.
+
+```bash
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/cu-btc/geometry.json --output-dir outputs/cu-btc-gradient --style stick \
+  --camera-position -42 -57 38 --background 182439 --background-top 6b8ba7 \
+  --surface-opacity 0.58 --ambient-strength 0.60 --resolution 600
+```
+
+For the pore graph, rerun the Cu-BTC preparation command with `--pore-graph --graph-window-radius 2.5`, then render with `--style stick --surface-opacity 0.38`. Cyan squares mark maxima, orange diamonds mark windows, and thin gold lines connect them. The overlay includes only edges whose endpoints and windows lie in or within one grid step of the displayed cell. For each pair of connected pockets it shows the widest eligible window.
+
+## Render IRMOF-1 in orthographic projection
+
+These examples use an orthographic camera and a 0.25 Å grid (104 × 104 × 104). The three styles retain the same lattice guides. Use `--projection orthographic` to render parallel projection.
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/irmof-1-ball-and-stick.webp){fig-alt="IRMOF-1 pore surfaces with a ball-and-stick framework and aromatic highlights"}
+
+![Stick](images/tutorials/irmof-1-stick.webp){fig-alt="IRMOF-1 pore surfaces with thin bonds and aromatic highlights"}
+
+![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp){fig-alt="IRMOF-1 pore surfaces visible between opaque framework spheres"}
+
+:::
+
+```bash
+python examples/pore_blender/prepare.py examples/TestCIFs/P1-IRMOF-1.cif \
+  --spacing 0.25 --probe-radius 1.2 --output outputs/irmof-1/geometry.json
+blender --background --python-exit-code 1 --python examples/pore_blender/render.py -- \
+  outputs/irmof-1/geometry.json --output-dir outputs/irmof-1 \
+  --projection orthographic --camera-position -42 -57 38 --ortho-scale 48
+```
 
 ## Open and edit the Blender scene
 
@@ -92,6 +99,8 @@ blender outputs/cu-btc/pore-framework.blend
 ```
 
 On macOS, you can also run `open -a Blender outputs/cu-btc/pore-framework.blend`. Use the view-layer selector at the top right to change framework styles. In the Outliner, toggle **Unit cell and lattice directions**, **Aromatic rings and highlights**, or individual pockets. Use **Material Properties** to adjust opacity, **Camera Data Properties** to change the projection, and the **Studio** collection to find the three area lights.
+
+![The Cu-BTC stick scene open in Blender.](images/tutorials/blender-cu-btc-scene.webp){fig-alt="Blender window showing the Cu-BTC stick framework, pockets, and cell guides"}
 
 ## Export a 3D model
 
