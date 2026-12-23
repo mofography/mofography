@@ -34,7 +34,15 @@ Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC 
 
 ### LTA-96 zeolite
 
-![LTA-96 in stick style](images/tutorials/lta-96-blender-stick.webp){fig-alt="LTA-96 pore surfaces and stick framework with labeled cell directions" width="65%"}
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/lta-96-blender-ball-and-stick.webp){fig-alt="LTA-96 pore surfaces and ball-and-stick framework with labeled lattice directions"}
+
+![Stick](images/tutorials/lta-96-blender-stick.webp){fig-alt="LTA-96 pore surfaces and stick framework with labeled lattice directions"}
+
+![Opaque van der Waals spheres](images/tutorials/lta-96-blender-space-filling.webp){fig-alt="LTA-96 pore surfaces and space-filling framework with labeled lattice directions"}
+
+:::
 
 ## Interactive scenes using Three.js and Plotly
 

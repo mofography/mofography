@@ -53,7 +53,8 @@ def periodic_framework(atoms, offset, show_rings):
 
     def bonded_at_origin(extra):
         shifted = atoms.copy()
-        shifted.positions = ((fractional + offset + extra + 0.5) % 1 - 0.5) @ cell
+        # Wrap to the displayed cell, then subtract its Cartesian center as for the pore mesh.
+        shifted.positions = ((fractional + offset + extra) % 1 - 0.5) @ cell
         return mgr.update_with_covalent_bonds(shifted)
 
     positions, numbers, sites = [], [], {}
@@ -177,6 +178,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--spacing", type=float, default=0.25, help="Distance-grid spacing in Å")
     parser.add_argument("--probe-radius", type=float, default=1.2, help="Pocket clearance cutoff in Å")
+    parser.add_argument("--cell-origin", choices=("cif", "shifted"), default="shifted",
+                        help="Use the CIF cell faces or shift the display cut by about a quarter cell")
     parser.add_argument("--no-rings", action="store_true", help="Omit aromatic circles and highlights")
     parser.add_argument("--pore-graph", action="store_true", help="Prepare nearby pore-graph nodes, edges and windows")
     parser.add_argument("--graph-window-radius", type=float,
@@ -199,7 +202,7 @@ def main():
     )
     cell = atoms.cell.array
     shape = np.array(dgrid.shape) - 1
-    shift = shape // 4
+    shift = shape // 4 if args.cell_origin == "shifted" else np.zeros_like(shape)
     meshes = pocket_meshes(dgrid, segmentation["regions_pbc"], atoms, shift, args.probe_radius)
     framework, polygons = periodic_framework(atoms, shift / shape, not args.no_rings)
     args.output.parent.mkdir(parents=True, exist_ok=True)
