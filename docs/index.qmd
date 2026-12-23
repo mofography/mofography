@@ -179,7 +179,7 @@ flowchart TB
 
 ```python
 import mofography as m
-print(m.__version__, m.__git_revision__)
+print(m.__version__)
 ```
 
 ---

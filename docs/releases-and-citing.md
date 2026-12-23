@@ -35,7 +35,7 @@ Cite a **released tag** `YYYY.MM.DD.N` from the [mofography releases](https://gi
 
    ```bash
    git checkout 2026.10.09.1
-   python -c "import mofography as m; print(m.__version__, m.__git_revision__)"
+   python -c "import mofography as m; print(m.__version__)"
    ```
 
    Expect `__version__` to match the tag (not `0+untagged…` or `.dirty`).
@@ -45,7 +45,7 @@ Cite a **released tag** `YYYY.MM.DD.N` from the [mofography releases](https://gi
 - Software name: **mofography**
 - Version: tag string, e.g. `2026.10.09.1`
 - URL: `https://github.com/mofography/mofography`
-- Commit: full hash from the release (or `mofography.__git_revision__` at that tag)
+- Commit: full hash of the release tag, shown on the GitHub release page
 - Optional: copy the metadata block from `CITATION.cff` after updating `version`
 
 ## Example wording (collaborators)

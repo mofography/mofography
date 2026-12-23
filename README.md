@@ -190,10 +190,18 @@ print(m.__version__)
 
 > **Which CPU is each option built for?**
 > - **pip / uv, x86-64 Linux and Windows:** built for `x86-64-v3` (AVX2), which covers Intel Haswell (2013) or newer and AMD Ryzen/EPYC.
-> - **pip / uv, macOS and ARM Linux:** generic build for the architecture.
+> - **pip / uv, Apple Silicon and ARM Linux:** generic build for the architecture.
 > - **Install script and manual:** compiled on your machine, but for a *generic* CPU by default. On x86-64 that is slower than the pip wheel. Set `RUSTFLAGS="-C target-cpu=native"` first for full speed.
 >
-> **Older x86-64 CPU without AVX2** (the pip wheel stops with "illegal instruction"): use the install script, or build from source with `pip install --no-cache-dir --no-binary mofography mofography`.
+> **Intel Macs and older x86-64 CPUs without AVX2:** there is no matching prebuilt wheel (on an old CPU, `import mofography` says so). Build for your own machine with the install script:
+>
+> ```bash
+> curl -fsSL https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh | RUSTFLAGS="-C target-cpu=native" bash -s -- --mode uv-sandbox
+> ```
+>
+> If you would like an Intel Mac wheel on PyPI, please [open an issue](https://github.com/mofography/mofography/issues). On Intel Macs the optional `sparse` package is not installed, so the legacy pure-Python segmentation functions that need it are unavailable.
+
+> **Upgrading from a source install?** Remove the old packages first: `pip uninstall mgr_rust mofography`.
 
 <a id="install-pypi"></a>
 

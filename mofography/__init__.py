@@ -1,5 +1,11 @@
 """A powerful python package for the analysis, visualization, featurization and machine learning on molecular pores in nanoporous materials."""
 
+# Before anything that loads the compiled backend
+from ._cpu_check import check_cpu
+
+check_cpu()
+del check_cpu
+
 # Add imports here
 from .compute import *
 from .analyze import *

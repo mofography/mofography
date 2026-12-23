@@ -22,7 +22,7 @@ on:
         type: string
         default: ""
   pull_request:
-    paths: [".github/workflows/release.yml", "pyproject.toml", "mgr_rust/**"]
+    paths: [".github/workflows/release.yml", "pyproject.toml", "mgr_rust/**", "mofography/**", "tests/**", "scripts/ci_test_wheel.sh"]
 
 permissions:
   contents: read
@@ -51,12 +51,17 @@ jobs:
           - { os: ubuntu-latest,    target: x86_64, rustflags: "-C target-cpu=x86-64-v3" }
           - { os: ubuntu-24.04-arm, target: aarch64 }
           - { os: macos-15,         target: aarch64 }
-          - { os: macos-15-intel,         target: x86_64 }
           - { os: windows-latest,   target: x64, rustflags: "-C target-cpu=x86-64-v3" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - name: Record the CPU features this wheel needs
+        if: matrix.rustflags
+        shell: bash
+        run: |
+          sed -i 's/^REQUIRED_CPU_FEATURES = ()$/REQUIRED_CPU_FEATURES = ("AVX2", "FMA3")/' mofography/_build_info.py
+          grep -q '"AVX2"' mofography/_build_info.py
       - uses: PyO3/maturin-action@v1
         env:
           # x86-64 Linux/Windows wheels require AVX2; older CPUs build from source.
@@ -80,25 +85,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: sdist, path: dist }
 
-  smoke-test:
-    name: import test (${{ matrix.os }})
+  test:
+    name: test wheel (${{ matrix.os }})
     needs: wheels
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-15, windows-latest]
+        include:
+          - { os: ubuntu-latest,    target: x86_64 }
+          - { os: ubuntu-24.04-arm, target: aarch64 }
+          - { os: macos-15,         target: aarch64 }
+          - { os: windows-latest,   target: x64 }
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - uses: actions/download-artifact@v4
-        with: { pattern: wheels-*, path: dist, merge-multiple: true }
-      - shell: bash
+        with: { name: "wheels-${{ matrix.os }}-${{ matrix.target }}", path: dist }
+      - name: Install the built wheel and run the tests against it
+        shell: bash
         run: |
-          pip install --find-links dist mofography
-          python -c "import mgr_rust, mofography as m; print(m.__version__)"
+          pip install dist/*.whl pytest
+          bash scripts/ci_test_wheel.sh
 
   publish:
-    needs: [smoke-test, sdist]
+    needs: [test, sdist]
     if: github.event_name == 'workflow_dispatch' && inputs.target != 'none'
     runs-on: ubuntu-latest
     # One-time setup: register this workflow + environment as a Trusted Publisher
