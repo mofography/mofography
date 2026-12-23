@@ -48,16 +48,19 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest,    target: x86_64 }
+          - { os: ubuntu-latest,    target: x86_64, rustflags: "-C target-cpu=x86-64-v3" }
           - { os: ubuntu-24.04-arm, target: aarch64 }
           - { os: macos-15,         target: aarch64 }
           - { os: macos-15-intel,         target: x86_64 }
-          - { os: windows-latest,   target: x64 }
+          - { os: windows-latest,   target: x64, rustflags: "-C target-cpu=x86-64-v3" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - uses: PyO3/maturin-action@v1
+        env:
+          # x86-64 Linux/Windows wheels require AVX2; older CPUs build from source.
+          RUSTFLAGS: ${{ matrix.rustflags }}
         with:
           target: ${{ matrix.target }}
           args: --release --out dist

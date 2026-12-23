@@ -1,5 +1,5 @@
-# Compares Rust backend builds on real x86 Linux: the baseline wheel (what PyPI
-# ships) against CPU-specific builds. Publishes nothing.
+# Compares Rust backend builds on real x86 Linux: a generic source build against
+# x86-64-v3 (what the PyPI wheel ships) and native. Publishes nothing.
 name: benchmark
 
 on:

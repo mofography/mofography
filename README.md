@@ -177,12 +177,17 @@ print(m.__version__)
 
 | Option | Use it when | Needs Rust? | What happens under the hood |
 |---|---|---|---|
-| [**1. pip / uv**](#install-pypi) (recommended) | You want to use the library | No | Downloads a prebuilt wheel: the Python code plus `mgr_rust` already compiled for your OS and CPU family. Nothing is compiled. |
+| [**1. pip / uv**](#install-pypi) (recommended) | You want to use the library | No | Downloads a prebuilt wheel: the Python code plus `mgr_rust` already compiled for your OS and CPU family (x86-64 needs AVX2). Nothing is compiled. |
 | [**2. Install script**](#install-script) | You want the source code and an editable install | Yes ([rustup](https://rustup.rs/)) | Clones the repository, installs dependencies, compiles `mgr_rust` (release) on your machine, then installs in editable mode. |
 | [**3. Native build**](#install-native) | You want to tune for your exact CPU | Yes (fetched by the build if missing) | Downloads the source package and compiles `mgr_rust` with your CPU's instruction set. |
 | [**4. Manual**](#install-manual) | You are developing, or manage your own conda env | Yes | The steps of option 2, run by hand. |
 
-> **Speed note:** options 1, 2 and 4 compile `mgr_rust` for a generic baseline CPU. The install script builds on your machine but is **not** faster than the pip wheel by default. On x86-64, a CPU-specific build (option 3) ran the distance-grid kernel about 1.6x faster and pore-size sampling 1.3–1.8x faster in our CI benchmarks (Linux, AMD EPYC and Intel Xeon); segmentation, which dominated the run time, was about the same. To get that with options 2 or 4, set `RUSTFLAGS="-C target-cpu=native"` before building.
+> **Which CPU is each option built for?**
+> - **pip / uv, x86-64 Linux and Windows:** built for `x86-64-v3` (AVX2), which covers Intel Haswell (2013) or newer and AMD Ryzen/EPYC.
+> - **pip / uv, macOS and ARM Linux:** generic build for the architecture.
+> - **Install script and manual:** compiled on your machine, but for a *generic* CPU by default. On x86-64 that is slower than the pip wheel. Set `RUSTFLAGS="-C target-cpu=native"` first for full speed.
+>
+> **Older x86-64 CPU without AVX2** (the pip wheel stops with "illegal instruction"): use the install script, or build from source with `pip install --no-cache-dir --no-binary mofography mofography`.
 
 <a id="install-pypi"></a>
 
