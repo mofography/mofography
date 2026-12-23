@@ -25,6 +25,7 @@ These tutorials are still being updated, and new and better functions and module
 | [Connections and windows](connections_and_windows.qmd) | Detecting the windows in a material |
 | [Pore graph (RAG)](region_adjacency_graph.ipynb) | Region adjacency graph |
 | [Compute pore diameters](compute_pore_diameters.ipynb) | LCD, PLD, and LIS |
+| [Pore-level properties and Blender rendering](pore_level_property_calculation.ipynb) | Per-pocket diameter, accessible area and volume, PSD, and three framework render styles |
 | [Surface area and void volume](surface_area.qmd) | MC shell surface area, void volume, per-pocket breakdowns |
 | [PLD and percolation](pld_and_percolation.ipynb) | Winding-number method |
 | [Pore size distributions](pore_size_distributions.qmd) | Gelb–Gubbins global and pocket-wise PSDs, total vs accessible void |
