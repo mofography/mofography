@@ -26,6 +26,10 @@
 
 <img src="docs/mofography_overview.gif" alt="mofography workflow: framework, pore segmentation, pore graph, unfolded views" width="100%" />
 
+<a href="https://mofography.github.io/mofography/blender_rendering.html"><img src="docs/images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"/></a>
+
+[Render pore surfaces and frameworks in Blender](https://mofography.github.io/mofography/blender_rendering.html)
+
 </div>
 
 **mofography** segments the void space of periodic nanoporous materials into pockets and builds **pore graphs** from them. One segmentation gives you global and pocket-level textural properties, pore types, windows, and percolation, plus interactive 3D views and graph descriptors for screening and machine learning (see [Features](#features)).

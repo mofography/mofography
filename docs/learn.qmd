@@ -51,7 +51,7 @@ These tutorials are still being updated, and new and better functions and module
 | [Aromatic ring detection](aromatic_ring_detection.qmd) | Ring highlights and bond-length tolerances for Plotly and Three.js |
 | [Functional groups](detect_functional_groups_in_dataset.ipynb) | Detect moieties in a dataset such as CoREMOF |
 | [Advanced structure visualization](framework_visualization_example.ipynb) | Plotly and Three.js: framework, connections, customization |
-| [Render pores and frameworks in Blender](blender_rendering.qmd) | Pocket and framework renders, lattice axes, camera and lighting controls, and 3D export |
+| [Render pores and frameworks in Blender](blender_rendering.qmd) (new) | Pocket and framework renders, lattice axes, camera and lighting controls, and 3D export |
 | [Framework subset visualization](plot_subset_as_mesh_tutorial.ipynb) | Only a subset of atoms and bonds |
 
 ## Deeper knowledge

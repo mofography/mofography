@@ -16,7 +16,7 @@ python examples/pore_blender/prepare.py examples/TestCIFs/P1-Cu-BTC.cif \
   --spacing 0.25 --probe-radius 1.2 --output outputs/cu-btc/geometry.json
 ```
 
-The [geometry script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py) builds meshes from the parts of each periodic pocket with at least 1.2 Å of clearance. Atoms added across the cell boundary complete bonds. The [Blender script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py) adds a unit-cell box with labeled lattice directions and outlines and translucent fills for aromatic rings.
+The [geometry script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/prepare.py) extracts the 1.2 Å clearance isosurface using the same meshing routine as the Three.js viewer. Segmentation labels color the surface. Where a channel intersects a cell face, the mesh ends at the cut and the opening stays visible. Atoms added across the cell boundary complete bonds. The [Blender script](https://github.com/mofography/mofography/blob/master/examples/pore_blender/render.py) adds a labeled unit cell and outlines and translucent fills for aromatic rings.
 
 ## Render Cu-BTC in perspective
 
@@ -52,7 +52,7 @@ Camera and light positions are Cartesian coordinates relative to the centered sc
 | Opacity | `--atom-opacity`, `--bond-opacity`, and `--surface-opacity` independently set opacity from 0 (transparent) to 1 (opaque, the default). |
 | Background | `--background RRGGBB` uses a solid color in place of the studio floor. Add `--background-top RRGGBB` for a vertical gradient. The ambient light still uses its own strength. |
 | Overlays | `--no-cell` hides the lattice outline and **a**, **b**, **c** arrows. `--no-rings` hides the aromatic outlines and fills. |
-| Pore graph | Pass `--pore-graph` to `prepare.py` to add nearby maxima, edges, and their windows. Add `--graph-window-radius 2.5` to retain windows at least 2.5 Å in radius. The default minimum is the probe radius. |
+| Pore graph | Pass `--pore-graph` to `prepare.py` to add nearby maxima, edges, and their windows. Add `--graph-window-radius 2.5` to retain windows at least 2.5 Å in radius. The default minimum is the probe radius. Use `--no-graph` in `render.py` to hide the overlay. |
 | Preview quality | `--resolution 600 --samples 12` produces a quicker draft. Cycles uses the CPU by default. Add `--device metal` on Apple Silicon to render on the GPU. |
 
 For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Set the grid spacing and probe radius in `prepare.py` and rerun it when changing the pocket geometry. Render settings reuse the same geometry file.
@@ -66,7 +66,7 @@ blender --background --python-exit-code 1 --python examples/pore_blender/render.
   --surface-opacity 0.58 --ambient-strength 0.60 --resolution 600
 ```
 
-For the pore graph, rerun the Cu-BTC preparation command with `--pore-graph --graph-window-radius 2.5`, then render with `--style stick --surface-opacity 0.38`. Cyan squares mark maxima, orange diamonds mark windows, and thin gold lines connect them. The overlay includes only edges whose endpoints and windows lie in or within one grid step of the displayed cell. For each pair of connected pockets it shows the widest eligible window.
+For the pore graph, rerun the Cu-BTC preparation command with `--pore-graph --graph-window-radius 2.5`, then render with `--style stick --surface-opacity 0.23`. Blue dots mark maxima, yellow dots mark windows, and red lines connect them, using the Three.js graph colors. The graph materials are opaque. The overlay includes only edges whose endpoints and windows lie in or within one grid step of the displayed cell. For each pair of connected pockets it shows the widest eligible window.
 
 ## Render IRMOF-1 in orthographic projection
 
@@ -101,6 +101,10 @@ blender outputs/cu-btc/pore-framework.blend
 On macOS, you can also run `open -a Blender outputs/cu-btc/pore-framework.blend`. Use the view-layer selector at the top right to change framework styles. In the Outliner, toggle **Unit cell and lattice directions**, **Aromatic rings and highlights**, or individual pockets. Use **Material Properties** to adjust opacity, **Camera Data Properties** to change the projection, and the **Studio** collection to find the three area lights.
 
 ![The Cu-BTC stick scene open in Blender.](images/tutorials/blender-cu-btc-scene.webp){fig-alt="Blender window showing the Cu-BTC stick framework, pockets, and cell guides"}
+
+### Add text annotations
+
+In Object Mode, choose **Add → Text**. Press **Tab** to edit the label, then use the **Item** panel (**N**) to set its position and rotation. For camera-facing text, copy the camera's rotation values into the text object's rotation fields. In **Text Data Properties**, choose the font, size, and alignment. Give the text a material, then duplicate the object with **Shift+D** for more labels. Preview them in Camera View before rendering.
 
 ## Export a 3D model
 

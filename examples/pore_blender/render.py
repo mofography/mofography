@@ -37,6 +37,8 @@ cell_options.add_argument("--no-cell", dest="show_cell", action="store_false", h
 parser.add_argument("--background", help="Solid or bottom background color as RRGGBB")
 parser.add_argument("--background-top", help="Top gradient color as RRGGBB, used with --background")
 parser.add_argument("--no-rings", action="store_true", help="Hide aromatic outlines and highlights")
+parser.add_argument("--no-graph", action="store_true", help="Hide the pore graph and window markers")
+parser.add_argument("--scene-only", action="store_true", help="Save the editable scene without rendering PNGs")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else [])
 for option in ("resolution", "samples", "lens", "ortho_scale", "atom_scale", "bond_scale"):
     value = getattr(args, option)
@@ -362,23 +364,48 @@ if args.show_cell:
     cell_guides(tuple(map(Vector, data["cell"])), obj)
 
 graph = data.get("pore_graph")
-if graph and graph["segments"]:
+if graph and graph["segments"] and not args.no_graph:
     graph_collection = collection("Pore graph and windows")
-    draw_segments("Pore graph edges", graph["segments"], .07,
-                  guide_material("Pore graph edges", (.74, .40, .03), .8), graph_collection)
+    styles = graph.get("styles", {
+        "internal_connections": {"color": 0xFF0000, "linewidth": 1.5},
+        "internal_nodes": {"color": 0x66CCFF, "size": 12.5},
+        "internal_windows": {"color": 0xFFE600, "size": 5.0},
+    })
+    rotation = obj.rotation_euler.to_matrix()
+    forward = rotation @ Vector((0, 0, -1))
 
-    def graph_markers(name, points, size, color, offsets):
-        rotation = obj.rotation_euler.to_matrix()
-        corners = [rotation @ Vector((x, y, 0)) * (size * cell_scale) for x, y in offsets]
-        vertices = [Vector(point) + corner for point in points for corner in corners]
-        faces = [tuple(range(index, index + 4)) for index in range(0, len(vertices), 4)]
+    def pixel_size(point):
+        width = (2 * math.tan(camera.angle_x / 2) * (point - obj.location).dot(forward)
+                 if camera.type == "PERSP" else camera.ortho_scale)
+        return width / args.resolution
+
+    def graph_material(name, style):
+        color = srgb(f'{style["color"]:06x}')
+        result = material(name, color)
+        nodes = result.node_tree.nodes
+        emission = nodes.new("ShaderNodeEmission")
+        emission.inputs["Color"].default_value = (*color, 1)
+        result.node_tree.links.new(emission.outputs[0], nodes.get("Material Output").inputs["Surface"])
+        return result
+
+    line = styles["internal_connections"]
+    draw_segments("Pore graph edges", graph["segments"], line["linewidth"] * pixel_size(Vector()) / (2 * cell_scale),
+                  graph_material("Pore graph edges", line), graph_collection)
+
+    def graph_markers(name, points, style):
+        sides = 24
+        circle = [rotation @ Vector((math.cos(angle), math.sin(angle), 0))
+                  for angle in (i * math.tau / sides for i in range(sides))]
+        vertices = []
+        for point in map(Vector, points):
+            radius = style["size"] * pixel_size(point) / 2
+            vertices.extend(point + direction * radius for direction in circle)
+        faces = [tuple(range(index, index + sides)) for index in range(0, len(vertices), sides)]
         if faces:
-            mesh_object(name, vertices, faces, guide_material(name, color, .9), graph_collection)
+            mesh_object(name, vertices, faces, graph_material(name, style), graph_collection)
 
-    graph_markers("Pore maxima", graph["maxima"], .24, (.04, .64, .95),
-                  ((-1, -1), (1, -1), (1, 1), (-1, 1)))
-    graph_markers("Pore windows", graph["windows"], .30, (1, .19, .025),
-                  ((0, -1), (1, 0), (0, 1), (-1, 0)))
+    graph_markers("Pore maxima", graph["maxima"], styles["internal_nodes"])
+    graph_markers("Pore windows", graph["windows"], styles["internal_windows"])
 
 for screen in bpy.data.screens:
     for area in screen.areas:
@@ -401,7 +428,7 @@ bpy.context.window.view_layer = modes[selected]
 scene.render.filepath = "//" + selected.replace("_", "-") + ".png"
 bpy.ops.wm.save_as_mainfile(filepath=str(root / "pore-framework.blend"))
 for mode, layer in modes.items():
-    if args.style not in ("all", mode):
+    if args.scene_only or args.style not in ("all", mode):
         continue
     scene.render.filepath = "//" + mode.replace("_", "-") + ".png"
     print(f"Rendering {layer.name}", flush=True)

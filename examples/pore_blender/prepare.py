@@ -8,36 +8,41 @@ from pathlib import Path
 from ase import Atoms
 from ase.io import read
 import numpy as np
-from scipy.ndimage import distance_transform_edt, gaussian_filter
-from skimage.measure import marching_cubes
 
 import mofography as mgr
 from mofography.analyze import compute_aromatic_cycles, unwrap_aromatic_cycle_positions
-from mofography.movies import make_aromatic_rings_trace, make_framework_instanced_trace
+from mofography.movies import (
+    DEFAULT_STYLES,
+    compute_surface_mesh,
+    make_aromatic_rings_trace,
+    make_framework_instanced_trace,
+)
 
 STYLES = ("ball_and_stick", "stick", "space_filling")
 
 
-def pocket_meshes(dgrid, regions, cell, shift, spacing, probe_radius):
-    # Grid endpoints repeat under PBC. Drop the last plane on each axis before rolling.
+def pocket_meshes(dgrid, regions, atoms, shift, probe_radius):
+    # Replace the periodic endpoint planes after rolling. Marching cubes samples
+    # the real clearance at the cell faces, leaving intersecting pores open.
     interior = (slice(None, -1),) * 3
-    labels = np.roll(regions[interior], shift, axis=(0, 1, 2))
-    clearance = np.roll(dgrid[interior], shift, axis=(0, 1, 2))
-    clearance = np.pad((clearance - probe_radius) / spacing, 1, constant_values=-3)
 
+    def shifted_periodic(grid):
+        return np.pad(np.roll(grid[interior], shift, axis=(0, 1, 2)), ((0, 1),) * 3, mode="wrap")
+
+    clearance = shifted_periodic(dgrid)
+    if not clearance.min() < probe_radius < clearance.max():
+        return {}
+    surface = compute_surface_mesh(atoms, clearance, shifted_periodic(regions), isovalue=probe_radius)
+    vertices = np.asarray(surface["positions"]).reshape(-1, 3) - atoms.cell.array.sum(axis=0) / 2
+    faces = np.asarray(surface["indices"], dtype=int).reshape(-1, 3)
+    # Give each entire triangle one pocket label so patches meet along shared edges.
+    first, second, third = np.asarray(surface["labels"], dtype=int)[faces].T
+    face_labels = np.where(second == third, second, first)
     meshes = {}
-    for label in np.unique(labels):
-        if not label:
-            continue
-        mask = np.pad(labels == label, 1)
-        # Leave a small visual gap between adjacent segmented pockets.
-        boundary = distance_transform_edt(mask) - distance_transform_edt(~mask) - 0.28
-        field = gaussian_filter(np.minimum(boundary, clearance), 0.65)
-        if field.max() <= 0:
-            continue
-        vertices, faces, _, _ = marching_cubes(field, 0)
-        xyz = ((vertices - 1) / np.array(labels.shape) - 0.5) @ cell
-        meshes[int(label)] = {"vertices": xyz.tolist(), "faces": faces[:, ::-1].tolist()}
+    for label in np.unique(face_labels):
+        selected = faces[face_labels == label, ::-1]
+        indices, local_faces = np.unique(selected, return_inverse=True)
+        meshes[int(label)] = {"vertices": vertices[indices].tolist(), "faces": local_faces.reshape(-1, 3).tolist()}
     return meshes
 
 
@@ -162,7 +167,8 @@ def pore_graph_data(segmentation, cell, shape, shift, spacing, minimum_window_ra
             nodes[tuple(np.round(point, 5))] = point
         windows[tuple(np.round(window, 5))] = window
         lines.extend(((first, window), (window, last)))
-    return {"segments": lines, "maxima": list(nodes.values()), "windows": list(windows.values())}
+    styles = {key: DEFAULT_STYLES[key] for key in ("internal_nodes", "internal_windows", "internal_connections")}
+    return {"segments": lines, "maxima": list(nodes.values()), "windows": list(windows.values()), "styles": styles}
 
 
 def main():
@@ -194,7 +200,7 @@ def main():
     cell = atoms.cell.array
     shape = np.array(dgrid.shape) - 1
     shift = shape // 4
-    meshes = pocket_meshes(dgrid, segmentation["regions_pbc"], cell, shift, args.spacing, args.probe_radius)
+    meshes = pocket_meshes(dgrid, segmentation["regions_pbc"], atoms, shift, args.probe_radius)
     framework, polygons = periodic_framework(atoms, shift / shape, not args.no_rings)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     data = {
