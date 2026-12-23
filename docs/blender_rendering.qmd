@@ -52,7 +52,6 @@ Camera and light positions are Cartesian coordinates relative to the centered sc
 | Opacity | `--atom-opacity`, `--bond-opacity`, and `--surface-opacity` independently set opacity from 0 (transparent) to 1 (opaque, the default). |
 | Background | `--background RRGGBB` uses a solid color in place of the studio floor. Add `--background-top RRGGBB` for a vertical gradient. The ambient light still uses its own strength. |
 | Overlays | `--no-cell` hides the lattice outline and **a**, **b**, **c** arrows. `--no-rings` hides the aromatic outlines and fills. |
-| Pore graph | Pass `--pore-graph` to `prepare.py` to add nearby maxima, edges, and their windows. Add `--graph-window-radius 2.5` to retain windows at least 2.5 Å in radius. The default minimum is the probe radius. Use `--no-graph` in `render.py` to hide the overlay. |
 | Preview quality | `--resolution 600 --samples 12` produces a quicker draft. Cycles uses the CPU by default. Add `--device metal` on Apple Silicon to render on the GPU. |
 
 For other materials, inspect the labeled pockets and adjust the segmentation settings as needed. Set the grid spacing and probe radius in `prepare.py` and rerun it when changing the pocket geometry. Render settings reuse the same geometry file.
@@ -65,8 +64,6 @@ blender --background --python-exit-code 1 --python examples/pore_blender/render.
   --camera-position -42 -57 38 --background 182439 --background-top 6b8ba7 \
   --surface-opacity 0.58 --ambient-strength 0.60 --resolution 600
 ```
-
-For the pore graph, rerun the Cu-BTC preparation command with `--pore-graph --graph-window-radius 2.5`, then render with `--style stick --surface-opacity 0.23`. Blue dots mark maxima, yellow dots mark windows, and red lines connect them, using the Three.js graph colors. The graph materials are opaque. The overlay includes only edges whose endpoints and windows lie in or within one grid step of the displayed cell. For each pair of connected pockets it shows the widest eligible window.
 
 ## Render IRMOF-1 in orthographic projection
 
