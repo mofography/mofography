@@ -25,7 +25,7 @@ These tutorials are still being updated, and new and better functions and module
 | [Connections and windows](connections_and_windows.qmd) | Detecting the windows in a material |
 | [Pore graph (RAG)](region_adjacency_graph.ipynb) | Region adjacency graph |
 | [Compute pore diameters](compute_pore_diameters.ipynb) | LCD, PLD, and LIS |
-| [Pore-level properties and Blender rendering](pore_level_property_calculation.ipynb) | Per-pocket diameter, accessible area and volume, PSD, and three framework render styles |
+| [Pore-level properties](pore_level_property_calculation.ipynb) | Per-pocket diameter, accessible area and volume, and PSD |
 | [Surface area and void volume](surface_area.qmd) | MC shell surface area, void volume, per-pocket breakdowns |
 | [PLD and percolation](pld_and_percolation.ipynb) | Winding-number method |
 | [Pore size distributions](pore_size_distributions.qmd) | Gelb–Gubbins global and pocket-wise PSDs, total vs accessible void |
@@ -51,6 +51,7 @@ These tutorials are still being updated, and new and better functions and module
 | [Aromatic ring detection](aromatic_ring_detection.qmd) | Ring highlights and bond-length tolerances for Plotly and Three.js |
 | [Functional groups](detect_functional_groups_in_dataset.ipynb) | Detect moieties in a dataset such as CoREMOF |
 | [Advanced structure visualization](framework_visualization_example.ipynb) | Plotly and Three.js: framework, connections, customization |
+| [Render pores and frameworks in Blender](blender_rendering.qmd) (new) | Pocket and framework renders, lattice axes, camera and lighting controls, and 3D export |
 | [Framework subset visualization](plot_subset_as_mesh_tutorial.ipynb) | Only a subset of atoms and bonds |
 
 ## Deeper knowledge

@@ -26,6 +26,10 @@
 
 <img src="docs/mofography_overview.gif" alt="mofography workflow: framework, pore segmentation, pore graph, unfolded views" width="100%" />
 
+<a href="https://mofography.github.io/mofography/blender_rendering.html"><img src="docs/images/tutorials/cu-btc-blender-ball-and-stick.webp" alt="Cu-BTC in ball-and-stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-stick.webp" alt="Cu-BTC in stick style" width="32%"/><img src="docs/images/tutorials/cu-btc-blender-space-filling.webp" alt="Cu-BTC in space-filling style" width="32%"/></a>
+
+[Render pore surfaces and frameworks in Blender](https://mofography.github.io/mofography/blender_rendering.html)
+
 </div>
 
 **mofography** segments the void space of periodic nanoporous materials into pockets and builds **pore graphs** from them. One segmentation gives you global and pocket-level textural properties, pore types, windows, and percolation, plus interactive 3D views and graph descriptors for screening and machine learning (see [Features](#features)).
@@ -304,6 +308,7 @@ The list below mirrors the [Learn page](https://mofography.github.io/mofography/
 - [Aromatic ring detection](https://mofography.github.io/mofography/aromatic_ring_detection.html) ([source](docs/aromatic_ring_detection.qmd))
 - [Functional group detection](https://mofography.github.io/mofography/detect_functional_groups_in_dataset.html) ([source](docs/detect_functional_groups_in_dataset.ipynb))
 - [Advanced structure visualization](https://mofography.github.io/mofography/framework_visualization_example.html) ([source](docs/framework_visualization_example.ipynb))
+- [Render pores and frameworks in Blender](https://mofography.github.io/mofography/blender_rendering.html) ([source](docs/blender_rendering.qmd)) **(new)**
 - [Framework subset visualization](https://mofography.github.io/mofography/plot_subset_as_mesh_tutorial.html) ([source](docs/plot_subset_as_mesh_tutorial.ipynb))
 
 **Deeper knowledge** (parameter tuning, distance-grid and watershed backends, accessibility methods, and more) is on the [Learn page of the docs](https://mofography.github.io/mofography/learn.html#deeper-knowledge); see the website for the full list.

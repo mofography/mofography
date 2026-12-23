@@ -1,14 +1,44 @@
 ---
 title: "Gallery"
 toc: true
-image: tutorial_images/gallery/cubtc_default.webp
+image: images/tutorials/cu-btc-blender-ball-and-stick.webp
 ---
+
+## Professional static renders using Blender
+
+Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC is shown in perspective and IRMOF-1 in orthographic projection. Both use a 0.25 Å grid and show the labeled unit cell. The [Blender rendering tutorial](blender_rendering.qmd) gives the commands for each style and shows how to open the editable scene.
+
+### Cu-BTC
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/cu-btc-blender-ball-and-stick.webp)
+
+![Stick](images/tutorials/cu-btc-blender-stick.webp)
+
+![Opaque van der Waals spheres](images/tutorials/cu-btc-blender-space-filling.webp)
+
+:::
+
+### IRMOF-1
+
+::: {layout-ncol=3}
+
+![Ball and stick](images/tutorials/irmof-1-ball-and-stick.webp)
+
+![Stick](images/tutorials/irmof-1-stick.webp)
+
+![Opaque van der Waals spheres](images/tutorials/irmof-1-vdw-spheres.webp)
+
+:::
+
+## Interactive scenes using Three.js and Plotly
+
+Use interactive scenes to investigate a structure and export quick research figures. Mofography supports Three.js and Plotly. The examples below use Three.js.
 
 Interactive scenes you can rotate, slice, toggle layer by layer, and export. Each scene is a standalone HTML file made with mofography's Three.js backend (it loads Three.js from a CDN, so you need an internet connection). Click a picture to open the interactive version in a new tab.
 
-Every image below is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open "Show code" next to a figure for the exact settings. Each one has the **viewer steps** (click through them in the interactive scene) and the one-line command that produced the image with [`scripts/dev/gallery_screenshot.py`](add_to_gallery.qmd#screenshots) (`--zoom` is the camera distance multiplier; the sidebar is hidden in all images).
-
-## Interactive scenes
+Each interactive preview is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open "Show code" next to a figure for the exact settings. Each one has the **viewer steps** (click through them in the interactive scene) and the one-line command that produced the image with [`scripts/dev/gallery_screenshot.py`](add_to_gallery.qmd#screenshots) (`--zoom` is the camera distance multiplier; the sidebar is hidden in all images).
 
 ### Cu-BTC (HKUST-1): everything in one scene
 
