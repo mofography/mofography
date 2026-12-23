@@ -30,6 +30,12 @@ python -m pip install --upgrade pip maturin
 python -m pip install $deps
 
 # pyproject.toml uses maturin as the build backend: this compiles mgr_rust (release) and installs mofography.
+# Releases up to 2026.10.09.1 have no pyproject.toml: build mgr_rust separately there.
+if (-not (Test-Path pyproject.toml)) {
+    Push-Location mgr_rust
+    maturin develop --release
+    Pop-Location
+}
 python -m pip install -e .
 
 Write-Host "Verify: python -c `"import mgr_rust, mofography as m; print(m.__version__)`""

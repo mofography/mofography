@@ -97,6 +97,7 @@ case "${MODE}" in
     uv venv .venv
     # shellcheck disable=SC1091
     source .venv/bin/activate
+    unset CONDA_PREFIX  # maturin refuses to run with both a venv and conda active
     install_python_stack uv pip
     ;;
   pip-existing)
@@ -112,6 +113,10 @@ esac
 # pyproject.toml uses maturin as the build backend, so this one step compiles
 # mgr_rust (release profile) and installs mofography in editable mode.
 echo "Building mgr_rust (release) and installing mofography (editable)..."
+# Releases up to 2026.10.09.1 have no pyproject.toml: build mgr_rust separately there.
+if [[ ! -f pyproject.toml ]]; then
+  (cd mgr_rust && maturin develop --release)
+fi
 "${PIP_CMD[@]}" install -e .
 
 echo ""
