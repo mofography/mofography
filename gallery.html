@@ -111,11 +111,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link rel="stylesheet" href="styles.css">
 <meta property="og:title" content="Gallery – mofography">
 <meta property="og:description" content="Pore graphs for periodic nanoporous materials: segmentation, textural properties, windows, percolation, and ML features from one calculation.">
-<meta property="og:image" content="https://mofography.github.io/mofography/tutorial_images/gallery/cubtc_default.webp">
+<meta property="og:image" content="https://mofography.github.io/mofography/images/tutorials/cu-btc-blender-ball-and-stick.webp">
 <meta property="og:site_name" content="mofography">
 <meta name="twitter:title" content="Gallery – mofography">
 <meta name="twitter:description" content="Pore graphs for periodic nanoporous materials: segmentation, textural properties, windows, percolation, and ML features from one calculation.">
-<meta name="twitter:image" content="https://mofography.github.io/mofography/tutorial_images/gallery/cubtc_default.webp">
+<meta name="twitter:image" content="https://mofography.github.io/mofography/images/tutorials/cu-btc-blender-ball-and-stick.webp">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
@@ -352,7 +352,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#interactive-scenes" id="toc-interactive-scenes" class="nav-link active" data-scroll-target="#interactive-scenes">Interactive scenes</a>
+  <li><a href="#professional-static-renders-using-blender" id="toc-professional-static-renders-using-blender" class="nav-link active" data-scroll-target="#professional-static-renders-using-blender">Professional static renders using Blender</a>
+  <ul class="collapse">
+  <li><a href="#cu-btc" id="toc-cu-btc" class="nav-link" data-scroll-target="#cu-btc">Cu-BTC</a></li>
+  <li><a href="#irmof-1" id="toc-irmof-1" class="nav-link" data-scroll-target="#irmof-1">IRMOF-1</a></li>
+  </ul></li>
+  <li><a href="#interactive-scenes-using-three.js-and-plotly" id="toc-interactive-scenes-using-three.js-and-plotly" class="nav-link" data-scroll-target="#interactive-scenes-using-three.js-and-plotly">Interactive scenes using Three.js and Plotly</a>
   <ul class="collapse">
   <li><a href="#cu-btc-hkust-1-everything-in-one-scene" id="toc-cu-btc-hkust-1-everything-in-one-scene" class="nav-link" data-scroll-target="#cu-btc-hkust-1-everything-in-one-scene">Cu-BTC (HKUST-1): everything in one scene</a></li>
   <li><a href="#nu-1000" id="toc-nu-1000" class="nav-link" data-scroll-target="#nu-1000">NU-1000</a></li>
@@ -395,10 +400,77 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<section id="professional-static-renders-using-blender" class="level2">
+<h2 class="anchored" data-anchor-id="professional-static-renders-using-blender">Professional static renders using Blender</h2>
+<p>Use Blender for final manuscript figures and table-of-contents graphics. Cu-BTC is shown in perspective and IRMOF-1 in orthographic projection. Both use a 0.25 Å grid and show the labeled unit cell. The <a href="./blender_rendering.html">Blender rendering tutorial</a> gives the commands for each style and shows how to open the editable scene.</p>
+<section id="cu-btc" class="level3">
+<h3 class="anchored" data-anchor-id="cu-btc">Cu-BTC</h3>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/cu-btc-blender-ball-and-stick.webp" class="img-fluid figure-img"></p>
+<figcaption>Ball and stick</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/cu-btc-blender-stick.webp" class="img-fluid figure-img"></p>
+<figcaption>Stick</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/cu-btc-blender-space-filling.webp" class="img-fluid figure-img"></p>
+<figcaption>Opaque van der Waals spheres</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="irmof-1" class="level3">
+<h3 class="anchored" data-anchor-id="irmof-1">IRMOF-1</h3>
+<div class="quarto-layout-panel" data-layout-ncol="3">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/irmof-1-ball-and-stick.webp" class="img-fluid figure-img"></p>
+<figcaption>Ball and stick</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/irmof-1-stick.webp" class="img-fluid figure-img"></p>
+<figcaption>Stick</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 33.3%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tutorials/irmof-1-vdw-spheres.webp" class="img-fluid figure-img"></p>
+<figcaption>Opaque van der Waals spheres</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="interactive-scenes-using-three.js-and-plotly" class="level2">
+<h2 class="anchored" data-anchor-id="interactive-scenes-using-three.js-and-plotly">Interactive scenes using Three.js and Plotly</h2>
+<p>Use interactive scenes to investigate a structure and export quick research figures. Mofography supports Three.js and Plotly. The examples below use Three.js.</p>
 <p>Interactive scenes you can rotate, slice, toggle layer by layer, and export. Each scene is a standalone HTML file made with mofography’s Three.js backend (it loads Three.js from a CDN, so you need an internet connection). Click a picture to open the interactive version in a new tab.</p>
-<p>Every image below is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open “Show code” next to a figure for the exact settings. Each one has the <strong>viewer steps</strong> (click through them in the interactive scene) and the one-line command that produced the image with <a href="./add_to_gallery.html#screenshots"><code>scripts/dev/gallery_screenshot.py</code></a> (<code>--zoom</code> is the camera distance multiplier; the sidebar is hidden in all images).</p>
-<section id="interactive-scenes" class="level2">
-<h2 class="anchored" data-anchor-id="interactive-scenes">Interactive scenes</h2>
+<p>Each interactive preview is a canvas-only capture of the same scene with different viewer settings: projection, exploded view, visible layers, framework style, and background. Open “Show code” next to a figure for the exact settings. Each one has the <strong>viewer steps</strong> (click through them in the interactive scene) and the one-line command that produced the image with <a href="./add_to_gallery.html#screenshots"><code>scripts/dev/gallery_screenshot.py</code></a> (<code>--zoom</code> is the camera distance multiplier; the sidebar is hidden in all images).</p>
 <section id="cu-btc-hkust-1-everything-in-one-scene" class="level3">
 <h3 class="anchored" data-anchor-id="cu-btc-hkust-1-everything-in-one-scene">Cu-BTC (HKUST-1): everything in one scene</h3>
 <div class="quarto-figure quarto-figure-center">
@@ -752,8 +824,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 </section>
-<section id="irmof-1" class="level4">
-<h4 class="anchored" data-anchor-id="irmof-1">IRMOF-1</h4>
+<section id="irmof-1-1" class="level4">
+<h4 class="anchored" data-anchor-id="irmof-1-1">IRMOF-1</h4>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
 <p><a href="interactive/irmof1_pockets_windows_threejs.html" target="_blank"><img src="tutorial_images/gallery/irmof1_default.png" class="img-fluid figure-img"></a></p>
