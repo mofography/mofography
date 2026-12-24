@@ -571,7 +571,7 @@ def assign_pocket_types(segmentation_results, atoms, method='env_cluster', **kwa
     :func:`enrich_segmentation_with_pocket_psds`).
 
     By default ``typing_radii='bondi_crc_fallback'``: ``max_r`` bands use a
-    second Bondi/CRC distance grid while segmentation ``dgrid`` (CRC/Mendeleev/
+    second distance grid with Bondi radii and CRC fallback while segmentation ``dgrid`` (CRC/Alvarez/
     user radii) still drives PSD, windows, and framework fingerprints.  Pass
     ``typing_radii='segmentation'`` for the legacy behaviour where typing reads
     the same ``dgrid`` as the rest of the analysis.

@@ -43,8 +43,8 @@ atoms
     ASE Atoms; defaults to ``segmentation["ase_atoms"]``.
 typing_radii
     VDW table for typing ``max_r`` bands only (default
-    ``bondi_crc_fallback``: Bondi/CRC handbook + Mendeleev fill for missing
-    symbols).  Pass ``segmentation`` to use the analysis ``dgrid`` for
-    ``max_r`` as before, or a per-atom radii array (Å).
+    ``bondi_crc_fallback``, also called ``bondi``). Choose ``crc`` for CRC
+    or ``alvarez`` for Alvarez with CRC fallback. Pass ``segmentation``
+    to reuse the analysis ``dgrid``, or supply a per-atom array (Å).
 cif_path
     Reserved for upstream Mofography; not required when segmentation is complete.

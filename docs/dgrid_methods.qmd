@@ -46,7 +46,7 @@ dgrid_from_atoms_rust(ase_atoms, spacing, radii=None)
 |-----------|------|---------|---------|
 | `ase_atoms` | `ase.Atoms` | — | Framework structure |
 | `spacing` | `float` | — | Grid spacing in Å |
-| `radii` | `np.ndarray` or `None` | `None` | Per-atom VDW radii (Å). `None` → Bondi (1964) with Mendeleev fill |
+| `radii` | `np.ndarray` or `None` | `None` | Per-atom VDW radii (Å). `None` → Bondi (1964) with CRC fallback |
 
 **Returns:** `np.ndarray` of shape `(nx, ny, nz)`, signed distance to the nearest atom surface.
 
@@ -277,7 +277,7 @@ dgrid = mgr.dgrid_from_atoms_cpu(atoms, spacing=0.5, block_size=50000)
 | Parameter | Applies to | Default | Typical range | What it controls |
 |-----------|------------|---------|---------------|------------------|
 | `spacing` | all | — | 0.2 – 1.0 Å | Voxel edge length. Halving → 8× voxels. |
-| `radii` | all | `None` | — | Override per-atom VDW radii (Å). `None` → Bondi (1964) + Mendeleev fill. |
+| `radii` | all | `None` | — | Override per-atom VDW radii (Å). `None` → Bondi (1964) with CRC fallback. |
 | `n_neighbors` | R-tree, interp, CPU | `10` | 4 – 20 | Number of nearest atoms queried per voxel. |
 | `coarse_factor` | interp | `2` | 2 – 4 | Coarsening of the sampling grid. |
 | `block_size` | CPU | `50000` | 10k – 200k | Dask chunk size (grid points per block). |

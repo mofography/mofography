@@ -881,7 +881,7 @@ Go-to functions for this module.
 | | |
 | --- | --- |
 | [default_vdw_radii_angstrom](default_vdw_radii_angstrom.qmd#mofography.vdw_radii.default_vdw_radii_angstrom) <span class="mg-tag mg-tag-recommended">go-to</span> | Per-atom VDW radii in Å for distance-grid calculations (default table). |
-| [typing_vdw_radii_angstrom](typing_vdw_radii_angstrom.qmd#mofography.vdw_radii.typing_vdw_radii_angstrom) <span class="mg-tag mg-tag-recommended">go-to</span> | Stable VDW radii for pocket typing (Bondi/CRC + Mendeleev fallback). |
+| [typing_vdw_radii_angstrom](typing_vdw_radii_angstrom.qmd#mofography.vdw_radii.typing_vdw_radii_angstrom) <span class="mg-tag mg-tag-recommended">go-to</span> | Bondi radii with CRC fallback for pocket typing. |
 
 ### Other
 
@@ -897,7 +897,7 @@ Superseded by a better function; still works.
 
 | | |
 | --- | --- |
-| [mendeleev_vdw_radii_angstrom](mendeleev_vdw_radii_angstrom.qmd#mofography.vdw_radii.mendeleev_vdw_radii_angstrom) <span class="mg-tag mg-tag-legacy">legacy</span> | Per-atom Mendeleev VDW radii in Å (legacy table, larger for metals). |
+| [mendeleev_vdw_radii_angstrom](mendeleev_vdw_radii_angstrom.qmd#mofography.vdw_radii.mendeleev_vdw_radii_angstrom) <span class="mg-tag mg-tag-legacy">legacy</span> | Per-atom CRC radii in Å from the mendeleev database. |
 
 ## CIF I/O
 

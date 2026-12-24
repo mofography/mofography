@@ -6,7 +6,7 @@ build-backend = "maturin"
 name = "mofography"
 # Bump this (and the git tag) together on release. The release workflow
 # refuses to publish if the tag does not match this value.
-version = "2026.12.24.2"
+version = "2026.12.25.1"
 description = "A powerful python package for the analysis, visualization, featurization and machine learning on molecular pores in nanoporous materials."
 readme = "README.md"
 license = { text = "BSD-3-Clause" }

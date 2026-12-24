@@ -23,7 +23,7 @@ accounting for van der Waals radii.
 |-----------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------|
 | ase_atoms | ase.Atoms             | ASE Atoms object containing the atomic structure                                                                                                                                                                                                                     | _required_ |
 | spacing   | float                 | Grid spacing in Angstroms                                                                                                                                                                                                                                            | _required_ |
-| radii     | numpy.ndarray \| None | Van der Waals radii for each atom. If None, uses Bondi (1964) handbook radii with Mendeleev fill for undefined symbols (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`). Pass ``mendeleev_vdw_radii_angstrom(atoms)`` for the legacy Mendeleev-only table. | `None`     |
+| radii     | numpy.ndarray \| None | Van der Waals radii for each atom. If None, uses Bondi (1964) radii with CRC fallback (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`). Pass ``vdw_radii_angstrom(atoms, "crc")`` or ``vdw_radii_angstrom(atoms, "alvarez")`` to select another table. | `None`     |
 
 ## Returns {.doc-section .doc-section-returns}
 

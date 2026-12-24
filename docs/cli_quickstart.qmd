@@ -273,8 +273,8 @@ Pass `--no-auto-dgrid` to disable that policy and stay on `rust_exact`.
 
 | Value | Source | Notes |
 |-------|--------|-------|
-| `bondi` | Bondi (1964) | **Default.** Matches the web app and the validated canonical workflow. |
-| `crc` | CRC Handbook | Slightly smaller radii on metals; can change pocket-typing band counts. |
+| `bondi` | Bondi (1964) | **Default.** Uses CRC where Bondi has no entry. |
+| `crc` | CRC Handbook | Uses mendeleev’s CRC column for all elements with a radius. |
 | `alvarez` | Alvarez (2018) | Heavier on metals; recommended when probing open-metal sites. |
 
 See [VDW Radii Comparison](vdw_radii_comparison.md) for the full

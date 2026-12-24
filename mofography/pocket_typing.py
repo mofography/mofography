@@ -26,7 +26,7 @@ Stamp types on the RAG for plotting (parallel to ``cluster_geom_pbc``)::
         rag, pbc_groups, cluster_key=CLUSTER_ENV_PBC,
     )
 
-``max_r`` typing bands default to a separate Bondi/CRC distance grid
+``max_r`` typing bands default to a separate distance grid using Bondi radii with CRC fallback
 (``typing_radii="bondi_crc_fallback"``); segmentation ``dgrid`` is unchanged
 for PSD, windows, and reporting.  Use ``typing_radii="segmentation"`` for the
 legacy single-grid behaviour.
@@ -97,7 +97,7 @@ METHOD_SHAPE_REFINED = "shape_refined"
 METHOD_ENV_CLUSTER = "env_cluster"
 DEFAULT_METHOD = METHOD_ENV_CLUSTER
 
-# max_r for typing bands: Bondi/CRC handbook (+ Mendeleev fill), not analysis dgrid
+# max_r typing bands use a separate grid with Bondi radii and CRC fallback by default
 TYPING_RADII_BONDI_CRC = "bondi_crc_fallback"
 # Legacy: max_r from the same dgrid as segmentation / PSD / windows
 TYPING_RADII_SEGMENTATION = "segmentation"
@@ -304,27 +304,9 @@ def resolve_typing_vdw_radii(
     key = str(typing_radii).lower().replace("-", "").replace("_", "")
     if key in {"segmentation", "same", "none", "analysis"}:
         return None
-    from mofography.vdw_radii import (
-        default_vdw_radii_angstrom,
-        mendeleev_vdw_radii_angstrom,
-        typing_vdw_radii_angstrom,
-    )
+    from mofography.vdw_radii import vdw_radii_angstrom
 
-    if key in {"bondicrcfallback", "bondicrc", "typing", "default"}:
-        return typing_vdw_radii_angstrom(atoms)
-    if key in {"bondi", "bondi1964", "crcbondi", "crc1964"}:
-        return default_vdw_radii_angstrom(atoms)
-    if key in {"crc", "mendeleev", "webapp"}:
-        return mendeleev_vdw_radii_angstrom(atoms)
-    if key in {"alvarez", "alv"}:
-        raise ValueError(
-            "typing_radii='alvarez' is not built in; pass a per-atom radii array "
-            "(Å) instead, e.g. the Alvarez (2013) table shown in the VDW radii docs"
-        )
-    raise ValueError(
-        f"unknown typing_radii={typing_radii!r}; use "
-        f"{TYPING_RADII_BONDI_CRC!r}, {TYPING_RADII_SEGMENTATION!r}, or a radii array"
-    )
+    return vdw_radii_angstrom(atoms, key)
 
 
 def _segmentation_spacing(segmentation: Mapping[str, Any]) -> float:
@@ -502,7 +484,7 @@ def compute_pocket_fingerprints(
     """Mouth-annulus fingerprints for all pockets (for typing and diagnostics).
 
     When ``typing_dgrid`` is set, ``max_probe_radius_a`` is taken from that grid
-    (stable Bondi/CRC radii) while void sampling and framework SH still use the
+    (Bondi radii with CRC fallback by default) while void sampling and framework SH still use the
     segmentation ``dgrid`` from the main analysis pipeline.
     """
     regions = np.asarray(segmentation["regions"])
@@ -1256,9 +1238,9 @@ def assign_pocket_types_from_segmentation(
         ASE Atoms; defaults to ``segmentation["ase_atoms"]``.
     typing_radii
         VDW table for typing ``max_r`` bands only (default
-        ``bondi_crc_fallback``: Bondi/CRC handbook + Mendeleev fill for missing
-        symbols).  Pass ``segmentation`` to use the analysis ``dgrid`` for
-        ``max_r`` as before, or a per-atom radii array (Å).
+        ``bondi_crc_fallback``, also called ``bondi``). Choose ``crc`` for CRC
+        or ``alvarez`` for Alvarez with CRC fallback. Pass ``segmentation``
+        to reuse the analysis ``dgrid``, or supply a per-atom array (Å).
     cif_path
         Reserved for upstream Mofography; not required when segmentation is complete.
     """

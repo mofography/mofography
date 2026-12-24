@@ -76,7 +76,7 @@ print(f"Framework min: {dgrid.min():.1f} Å")
 # Thread-parallel brute-force distance computation
 dgrid = mgr.dgrid_from_atoms_rust(atoms, spacing=0.5)
 
-# With explicit VDW radii (optional — defaults to Bondi/CRC radii with Mendeleev fill)
+# With explicit VDW radii (optional — defaults to Bondi radii with CRC fallback)
 from mofography.vdw_radii import default_vdw_radii_angstrom
 radii = default_vdw_radii_angstrom(atoms)
 dgrid = mgr.dgrid_from_atoms_rust(atoms, spacing=0.5, radii=radii)

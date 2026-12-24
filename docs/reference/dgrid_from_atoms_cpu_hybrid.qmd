@@ -20,7 +20,7 @@ and then computes the distance grid by applying the hybrid function `gpd_aabb_hy
 
 Parameters:
   ase_atoms   : ASE atoms object.
-  radii       : Optional numpy array of atomic radii (if None, default van der Waals radii are used).
+  radii       : Optional per-atom radii (Å). None uses Bondi radii with CRC fallback.
   spacing     : Grid spacing in angstroms.
   block_size  : Number of grid points per dask array chunk.
   n_neighbors : Number of nearest neighbors to consider.

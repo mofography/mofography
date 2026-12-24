@@ -21,7 +21,7 @@ Compute a smoothed distance grid using coarse R-tree sampling + trilinear interp
 | ase_atoms     |        | ASE Atoms object containing the atomic structure                                                                                                            | _required_ |
 | spacing       |        | Grid spacing in Angstroms (fine grid)                                                                                                                       | _required_ |
 | coarse_factor |        | Coarsening factor (>1) for the AABB sampling grid; 2 is a mild smoothing                                                                                    | `2`        |
-| radii         |        | Van der Waals radii for each atom. If None, uses Bondi (1964) handbook radii with Mendeleev fill (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`) | `None`     |
+| radii         |        | Van der Waals radii for each atom. If None, uses Bondi (1964) radii with CRC fallback (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`) | `None`     |
 | n_neighbors   |        | Number of nearest neighbors to query from the R-tree, defaults to 10                                                                                        | `10`       |
 
 ## Returns {.doc-section .doc-section-returns}
