@@ -20,9 +20,28 @@ def test_defaults_match_explicit_radii():
         np.testing.assert_allclose(default, explicit, err_msg=fn.__name__)
 
 
-def test_segmentation_records_default_radii():
+def test_segmentation_records_radii_only_when_told():
     atoms = _atoms()
     dgrid = mgr.dgrid_from_atoms_rust(atoms, spacing=0.5).astype(np.float32)
-    out = mgr.do_periodic_segmentation_rust(dgrid, atoms, spacing=0.5, disable_tqdm=True)
-    assert out["input_params"]["vdw_radii_set"] == "bondi_crc_fallback"
-    assert out["input_params"]["vdw_radii_by_symbol"] == {"H": 1.2, "C": 1.7, "O": 1.52, "Cu": 1.7}
+    kwargs = dict(spacing=0.5, disable_tqdm=True)
+
+    silent = mgr.do_periodic_segmentation_rust(dgrid, atoms, **kwargs)["input_params"]
+    assert silent["vdw_radii_set"] == "not_recorded"
+    assert silent["vdw_radii_by_symbol"] is None
+
+    told = mgr.do_periodic_segmentation_rust(dgrid, atoms, vdw_radii_set="bondi_crc_fallback", **kwargs)["input_params"]
+    assert told["vdw_radii_by_symbol"] == {"H": 1.2, "C": 1.7, "O": 1.52, "Cu": 1.7}
+
+
+def test_other_entry_points_use_default_radii():
+    atoms = _atoms()
+    radii = default_vdw_radii_angstrom(atoms)
+    np.testing.assert_allclose(
+        np.asarray(mgr.dgrid_from_atoms(atoms, spacing=1.0)),
+        np.asarray(mgr.dgrid_from_atoms(atoms, spacing=1.0, radii=radii)),
+    )
+    path = np.array([[0, 0, 0], [3, 4, 5], [7, 7, 7]])
+    np.testing.assert_allclose(
+        mgr.get_distances_for_path(path, (10, 10, 10), atoms),
+        mgr.get_distances_for_path(path, (10, 10, 10), atoms, radii=radii),
+    )

@@ -440,6 +440,11 @@ def _segmentation_input_params_vdw(
     vdw_radii_set=None,
     vdw_radii_angstrom=None,
 ) -> dict:
+    # Segmentation receives a finished dgrid and cannot know which radii built it,
+    # so record them only when the caller says.
+    if vdw_radii_set is None and vdw_radii_angstrom is None:
+        return {"vdw_radii_set": "not_recorded", "vdw_radii_by_symbol": None}
+
     from .vdw_radii import vdw_radii_input_metadata
 
     return vdw_radii_input_metadata(
@@ -507,8 +512,9 @@ def do_periodic_segmentation_rust( dgrid, mat_atoms, mask_thickness=0.05, h=0.2,
     :param watershed_connectivity: Connectivity for skimage watershed (2=18-NN, 3=26-NN). Only used when watershed_backend="skimage".
     :type watershed_connectivity: int
     :param vdw_radii_set: Name of the VDW table used to build ``dgrid`` (e.g.
-        ``bondi_crc_fallback``, ``mendeleev``). Recorded in ``input_params``;
-        default ``bondi_crc_fallback``.
+        ``bondi_crc_fallback``, ``mendeleev``). Recorded in ``input_params``.
+        Segmentation cannot infer this from ``dgrid``: if neither this nor
+        ``vdw_radii_angstrom`` is given, ``input_params`` says ``not_recorded``.
     :param vdw_radii_angstrom: Per-atom radii (Å) used for ``dgrid``, if recording
         a custom array (sets ``vdw_radii_set`` to ``array`` when omitted).
     :return: Dictionary containing segmentation results including maxima, regions, connections, etc.

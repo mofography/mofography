@@ -321,7 +321,9 @@ class TestPocketTypesOnRag:
         from mofography.rust_fun import _segmentation_input_params_vdw
 
         atoms = Atoms("Cu2", positions=[(0, 0, 0), (2, 0, 0)], cell=[5, 5, 5], pbc=True)
-        meta = _segmentation_input_params_vdw(atoms)
+        assert _segmentation_input_params_vdw(atoms)["vdw_radii_set"] == "not_recorded"
+
+        meta = _segmentation_input_params_vdw(atoms, vdw_radii_set="bondi_crc_fallback")
         assert meta["vdw_radii_set"] == "bondi_crc_fallback"
         assert "Cu" in meta["vdw_radii_by_symbol"]
         assert meta["vdw_radii_by_symbol"]["Cu"] > 0
