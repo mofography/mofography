@@ -121,7 +121,7 @@ flowchart TB
 | | **① Library** (this repo) | **② CLI + web app** (`mgr_cli_py`) | **③ Web demo** (HF) |
 |---|---|---|---|
 | **Best for** | Papers, notebooks, HTS, custom analysis | A few structures, interactive UI, automation without a full env | Try before you install |
-| **Install** | Clone + build `mgr_rust` ([below](#install)) | Separate repo; `pip install -e .` + Rust ([README](https://github.com/arung-northwestern/mgr_cli_py)) | None — [open demo](https://arung-northwestern-mofography-web-demo.hf.space/) |
+| **Install** | `pip install mofography` ([options](#install)) | Separate repo; `pip install -e .` + Rust ([README](https://github.com/arung-northwestern/mgr_cli_py)) | None — [open demo](https://arung-northwestern-mofography-web-demo.hf.space/) |
 | **Performance** | **Fastest** on your hardware (`--release`, tuned to your CPU) | Fast locally; extra caching vs library | Shared **queue**, **~2 vCPUs** — often slower than local; **16 GB RAM** helps large cells |
 | **Maintainer** | [`mofography`](https://github.com/mofography/mofography) org | Personal repo [`arung-northwestern/mgr_cli_py`](https://github.com/arung-northwestern/mgr_cli_py) (will go public; PRs via maintainer) | Hosted demo only |
 | **AI / agents** | `import mofography` in code | **`mgrcli`** subprocess — no notebook context | Not for batch/agent pipelines |
@@ -186,9 +186,15 @@ print(m.__version__)
 
 ## Install the library {#install}
 
-This repository is the **full Python package**. There is no PyPI wheel yet: you install dependencies, compile **`mgr_rust`** with [maturin](https://www.maturin.rs/) in **release** mode (important for speed on your CPU), then `pip install -e .`.
+```bash
+pip install mofography
+```
 
-**Python:** 3.10–3.12 (3.11 recommended) · **Rust:** [rustup](https://rustup.rs/) · **OS:** Linux, macOS, Windows
+This downloads a prebuilt wheel with `mgr_rust` already compiled. There are wheels for macOS (Apple Silicon), Linux (x86-64 and ARM) and Windows (x86-64). The x86-64 wheels need a CPU with AVX2. No Rust is needed.
+
+Build from source, as described below, if you develop the package, have an Intel Mac or an older CPU, or want a build tuned to your CPU.
+
+**Python:** 3.10–3.12 (3.11 recommended) · **Rust:** [rustup](https://rustup.rs/), only to build from source · **OS:** Linux, macOS, Windows
 
 **Pin a paper/release checkout (optional):**
 
@@ -246,7 +252,7 @@ After `git pull`, rebuild Rust: `cd mgr_rust && maturin develop --release`
 
 More detail: [docs/rust_backend_documentation.md](rust_backend_documentation.html), [install guide](install.html).
 
-We do **not** ship prebuilt `mgr_rust` wheels per OS — local `--release` builds match your machine best.
+To tune a source build to your CPU, set `RUSTFLAGS="-C target-cpu=native"` first.
 
 ---
 
