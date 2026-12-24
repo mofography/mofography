@@ -78,7 +78,7 @@ Rebuild the Rust extension:
 cd mgr_rust && maturin develop --release
 ```
 
-We do **not** ship prebuilt `mgr_rust` wheels per OS: local `--release` builds match your machine best. More on the backend: [Rust backend notes](https://github.com/mofography/mofography/blob/master/docs/rust_backend_documentation.md).
+To tune a source build to your CPU, set `RUSTFLAGS="-C target-cpu=native"` first. More on the backend: [Rust backend notes](https://github.com/mofography/mofography/blob/master/docs/rust_backend_documentation.md).
 
 ## Quick test
 

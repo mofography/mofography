@@ -45,23 +45,16 @@ CLI is not enough.
 
 ## Installation
 
-### From PyPI (recommended)
+::: {.callout-note}
+`mgrcli` is not on PyPI. Install it from source as shown here. It is a separate
+tool from the `mofography` library, which you install with `pip install mofography`.
+:::
 
-```bash
-pip install mgrcli
-```
-
-This pulls in `mgrcli` plus its pinned runtime dependencies
-(`ase`, `pymatgen`, `plotly`, `scikit-image`, `networkx`, …) and the prebuilt
-Rust extension for your platform.
-
-### From source (editable)
-
-If you want to hack on the CLI or pin a development branch:
+You need [Rust](https://rustup.rs/), because the install compiles the Rust extension.
 
 ```bash
 git clone https://github.com/arung-northwestern/mgr_cli_py.git
-cd mgr_cli_py/python_cli
+cd mgr_cli_py
 pip install -e .
 ```
 
