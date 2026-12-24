@@ -122,7 +122,7 @@ The metal spread is the *practical* reason the table matters: a Zn- or Cu-paddle
 
 | Parameter | Default | Meaning |
 |-----------|---------|---------|
-| `vdw_radii_set` | `"bondi_crc_fallback"` | A short tag (`"bondi"`, `"crc"`, `"mendeleev"`, `"alvarez"`, `"array"`, ...) describing the table |
+| `vdw_radii_set` | `None` (recorded as `"not_recorded"`) | A short tag (`"bondi"`, `"crc"`, `"mendeleev"`, `"alvarez"`, `"array"`, ...) describing the table |
 | `vdw_radii_angstrom` | `None` | The actual per-atom radii used (Å). If passed without `vdw_radii_set`, the tag becomes `"array"` |
 
 The recorded value lands in `seg['input_params']` under the same key, together with a per-symbol radii map:
@@ -331,7 +331,7 @@ The pattern: at every probe radius, accessible volume is **largest for CRC, smal
 
 | Parameter (on `do_periodic_segmentation_rust`) | Default | Effect |
 |---|---|---|
-| `vdw_radii_set` | `"bondi_crc_fallback"` | Audit tag — does *not* recompute the dgrid. One of `"bondi"`, `"bondi_crc_fallback"`, `"crc"`, `"mendeleev"`, `"alvarez"`, `"array"`. |
+| `vdw_radii_set` | `None` (recorded as `"not_recorded"`) | Audit tag — does *not* recompute the dgrid. One of `"bondi"`, `"bondi_crc_fallback"`, `"crc"`, `"mendeleev"`, `"alvarez"`, `"array"`. |
 | `vdw_radii_angstrom` | `None` | Per-atom radii (Å). If passed, recorded under `vdw_radii_set="array"` (unless you also set the tag explicitly). |
 | (build dgrid with) `dgrid_from_atoms_rust(..., radii=...)` | Bondi | The *actual* table the dgrid is built with. Always pass an explicit `radii=` for non-Bondi tables. |
 
