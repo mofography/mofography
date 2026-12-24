@@ -11,7 +11,7 @@ Defaults work for most MOFs. Change one parameter at a time and look at the pock
 | Parameter | Default | Safe range | Notes |
 |---|---|---|---|
 | `spacing` | none (required) | 0.25 to 0.75 | Voxel size. Halving it costs 8x memory and time. 0.5 is the usual choice; 0.25 works for fine detail. |
-| `radii` | `None` (Bondi, Mendeleev fill) | per-atom array | Pass the same radii you want in every downstream number. See [vdW radii](vdw_radii.qmd). |
+| `radii` | `None` (Bondi with CRC fallback) | per-atom array | Pass the same radii you want in every downstream number. See [vdW radii](vdw_radii.qmd). |
 
 - Too coarse (above about 0.7): narrow windows are blurred, PLD is underestimated, small pockets vanish.
 - Too fine (below about 0.3): slow, large, and no real gain. Noise can create extra maxima.

@@ -1,13 +1,10 @@
 # typing_vdw_radii_angstrom { #mofography.vdw_radii.typing_vdw_radii_angstrom }
 
-<span class="mg-tag mg-tag-recommended">go-to</span> Stable radii for env_cluster pocket typing (Bondi/CRC plus Mendeleev fallback).
+Framework atom radii for default pocket typing.
 
 ```python
 vdw_radii.typing_vdw_radii_angstrom(ase_atoms)
 ```
 
-Stable VDW radii for pocket typing (Bondi/CRC + Mendeleev fallback).
-
-Uses the CRC / Bondi (1964) handbook table for all known elements.  Symbols
-missing from that table (superheavy / NaN entries) are filled from the
-Mendeleev table so exotic compositions still get a finite radius.
+Returns Bondi radii in Å with CRC fallback.
+Raises `ValueError` naming any elements with no available radius.

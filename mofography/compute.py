@@ -113,9 +113,7 @@ def dgrid_from_atoms_cpu_no_aabb(ase_atoms, radii=None, spacing=0.2, block_size=
     an ASE Atoms object, which represents a collection of atoms and their properties. This object
     typically contains information such as atomic positions, unit cell parameters, atomic symbols, and
     other properties of the atoms in
-    :param radii: The `radii` parameter in the `dgrid_from_atoms_no_aabb` function represents the van der
-    Waals radii of the atoms in the atomic structure provided as input. These radii are used in the
-    calculation of the distance grid. If the `radii` parameter is not provided by the
+    :param radii: Per-atom van der Waals radii in Å. None uses Bondi radii with CRC fallback.
     :param spacing: The `spacing` parameter in the `dgrid_from_atoms_no_aabb` function represents the
     distance between grid points in the generated grid. It determines the resolution of the grid where
     the distances from atoms to grid points are calculated. A smaller spacing value will result in a
@@ -178,9 +176,7 @@ spacing=0.25,
     ASE Atoms object, which represents a collection of atoms and their properties. This object typically
     contains information about the atomic positions, chemical symbols, and unit cell of a molecular
     system. You can create an
-    :param radii: The `radii` parameter in the `dgrid_from_atoms` function is used to specify the atomic
-    radii for the atoms in the input `ase_atoms`. If the `radii` parameter is not provided by the user,
-    a default set of van der Waals radii for different elements
+    :param radii: Per-atom van der Waals radii in Å. None uses Bondi radii with CRC fallback.
     :param spacing: The `spacing` parameter in the `dgrid_from_atoms` function represents the distance
     between grid points in the mesh grid that is created over the atoms. It determines how finely the
     space is divided for computing the distance grid. A smaller spacing value will result in a denser
@@ -213,7 +209,6 @@ spacing=0.25,
         ase_atoms, spacing=spacing, chunksize=block_size
     )  # mesh grid
     dgrid = []
-    import pandas as pd
 
     if radii is None:
         from .vdw_radii import default_vdw_radii_angstrom
@@ -254,9 +249,7 @@ def dgrid_from_atoms_cpu(
     an ASE Atoms object, which represents a collection of atoms and their positions in space. This
     object typically contains information about the atomic species, positions, and unit cell of a
     molecular system
-    :param radii: The `radii` parameter in the `dgrid_from_atoms_cpu` function is used to specify the
-    atomic radii for the atoms in the input `ase_atoms` object. If the `radii` parameter is not provided
-    by the user, a default set of van der Waals radii
+    :param radii: Per-atom van der Waals radii in Å. None uses Bondi radii with CRC fallback.
     :param spacing: The `spacing` parameter in the `dgrid_from_atoms_cpu` function represents the
     distance between grid points in the mesh grid that is created over the atoms. It determines how
     finely the grid is sampled in space. A smaller spacing value will result in a denser grid with more
@@ -293,7 +286,6 @@ def dgrid_from_atoms_cpu(
         ase_atoms, spacing=spacing, chunksize=block_size
     )  # mesh grid
     dgrid = []
-    import pandas as pd
 
     if radii is None:
         from .vdw_radii import default_vdw_radii_angstrom
@@ -330,9 +322,7 @@ def dgrid_from_atoms_gpu(ase_atoms, radii=None, spacing=0.2, block_size=10000):
     an ASE Atoms object, which represents a collection of atoms and their properties. This object
     typically contains information such as atomic positions, unit cell parameters, atomic symbols, and
     other properties of the atoms in
-    :param radii: The `radii` parameter in the `dgrid_from_atoms_gpu` function represents the van der
-    Waals radii of the atoms in the atomic structure provided as input. These radii are used in the
-    calculation of the distance grid. If the `radii` parameter is not provided by the
+    :param radii: Per-atom van der Waals radii in Å. None uses Bondi radii with CRC fallback.
     :param spacing: The `spacing` parameter in the `dgrid_from_atoms_gpu` function represents the
     distance between grid points in the generated grid. It determines the resolution of the grid where
     the distances from atoms to grid points are calculated. A smaller spacing value will result in a
@@ -4319,7 +4309,7 @@ def get_distances_for_path(path_indices, shape, ase_atoms, n_neighbors=10, radii
     :param n_neighbors: the number of neighbors to consider for each grid point, defaults to 10
     (optional)
     :param radii: per-atom radii in angstrom. If not provided, the package default is used:
-    Bondi/CRC van der Waals radii with Mendeleev fill (default_vdw_radii_angstrom)
+    Bondi van der Waals radii, CRC where Bondi has none (default_vdw_radii_angstrom)
     :return: The distances between the atoms and the grid points.
     """
 
@@ -6730,7 +6720,7 @@ def dgrid_from_atoms_cpu_hybrid(
     
     Parameters:
       ase_atoms   : ASE atoms object.
-      radii       : Optional numpy array of atomic radii (if None, default van der Waals radii are used).
+      radii       : Optional numpy array of atomic radii (Å). None uses Bondi radii with CRC fallback.
       spacing     : Grid spacing in angstroms.
       block_size  : Number of grid points per dask array chunk.
       n_neighbors : Number of nearest neighbors to consider.
@@ -6742,7 +6732,6 @@ def dgrid_from_atoms_cpu_hybrid(
     """
     import numpy as np
     import dask.array as da
-    import pandas as pd
     # import mofography as mgr  # assumes mgr.dask_grid_over_atoms is available
 
     if radii is None:

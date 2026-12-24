@@ -62,9 +62,9 @@ def dgrid_from_atoms_rust(ase_atoms, spacing, radii=None):
     :param spacing: Grid spacing in Angstroms
     :type spacing: float
     :param radii: Van der Waals radii for each atom. If None, uses Bondi (1964)
-        handbook radii with Mendeleev fill for undefined symbols
+        radii with CRC fallback
         (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`).
-        Pass ``mendeleev_vdw_radii_angstrom(atoms)`` for the legacy Mendeleev-only table.
+        Pass ``vdw_radii_angstrom(atoms, "crc")`` or ``vdw_radii_angstrom(atoms, "alvarez")`` to select another table.
     :type radii: numpy.ndarray or None
     :return: 3D distance grid where values represent distances to atom surfaces
     :rtype: numpy.ndarray
@@ -96,9 +96,9 @@ def dgrid_from_atoms_rtree_rust(ase_atoms, spacing, radii=None, n_neighbors=10):
     :param spacing: Grid spacing in Angstroms
     :type spacing: float
     :param radii: Van der Waals radii for each atom. If None, uses Bondi (1964)
-        handbook radii with Mendeleev fill for undefined symbols
+        radii with CRC fallback
         (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`).
-        Pass ``mendeleev_vdw_radii_angstrom(atoms)`` for the legacy Mendeleev-only table.
+        Pass ``vdw_radii_angstrom(atoms, "crc")`` or ``vdw_radii_angstrom(atoms, "alvarez")`` to select another table.
     :type radii: numpy.ndarray or None
     :param n_neighbors: Number of nearest neighbors to query from the R-tree, defaults to 10
     :type n_neighbors: int
@@ -129,7 +129,7 @@ def dgrid_from_atoms_rtree_interp_rust(
     :param spacing: Grid spacing in Angstroms (fine grid)
     :param coarse_factor: Coarsening factor (>1) for the AABB sampling grid; 2 is a mild smoothing
     :param radii: Van der Waals radii for each atom. If None, uses Bondi (1964)
-        handbook radii with Mendeleev fill (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`)
+        radii with CRC fallback (:func:`~mofography.vdw_radii.default_vdw_radii_angstrom`)
     :param n_neighbors: Number of nearest neighbors to query from the R-tree, defaults to 10
     :return: 3D distance grid (float32) with mild smoothing from interpolation
     """

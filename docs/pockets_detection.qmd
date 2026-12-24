@@ -219,7 +219,7 @@ For the full algorithm + parameter list, see `mofography/pocket_typing.py::assig
 
 ::: {.callout-caution}
 ## Caution: radii and grid spacing
-Pocket types are calibrated with Bondi radii on a 0.5 Å grid. By default the peak probe radius used for typing comes from a separate Bondi-radii grid, so changing the VDW table for the analysis does not change type counts. Passing your own radii as `typing_radii` can split or merge types in some structures (for example the micropores of NU-1000). Check the type count and `typed.rep_to_type` after changing radii or spacing.
+By default pocket typing uses Bondi radii with CRC fallback on a 0.5 Å grid. By default the peak probe radius used for typing comes from a separate distance grid, so changing the VDW table for the analysis does not change type counts. Passing your own radii as `typing_radii` can split or merge types in some structures (for example the micropores of NU-1000). Check the type count and `typed.rep_to_type` after changing radii or spacing.
 :::
 
 ## Parameter Reference
@@ -232,14 +232,14 @@ Pocket types are calibrated with Bondi radii on a 0.5 Å grid. By default the pe
 | `env_cluster_initial_band_gap_a` | 0.15 Å | Initial `max_r` band split (grid-noise floor; 3× the 0.5 Å grid step). |
 | `merge_singleton_bands` | `True` | Fold 1-pocket bands into a neighbour. |
 | `singleton_band_gap_a` | 0.40 Å | Singleton fold tolerance. |
-| `typing_radii` | `'bondi_crc_fallback'` | VDW table for `max_r` typing; `'segmentation'` reuses the analysis `dgrid`; or a per-atom radii array. |
+| `typing_radii` | `'bondi_crc_fallback'` | VDW table for `max_r` typing. Also accepts `'bondi'`, `'crc'`, `'alvarez'`, `'segmentation'` to reuse the analysis grid, or a per-atom array. |
 | `probe_radius_psd` | 1.2 Å | Probe-centre radius for the pocket PSD (set it in `enrich_segmentation_with_pocket_psds`). |
 
 The merge thresholds (0.50 Å `max_r` gap, 0.90 cosine) are module constants in `mofography.pocket_typing` (`ENV_CLUSTER_*`), not call arguments. `band_gap_a`, `subsplit_gap_a`, `adjacent_merge_max_r_gap_a` and `merge_cosine` only affect the legacy `shape_refined` method.
 
 ## Tips
 
-- **Trust the defaults.** The defaults are calibrated for the canonical workflow (`spacing=0.5` Å, Bondi/CRC VDW, 0.15 Å band gap) and validated against NU-1000, ZIF-20, UiO-66, IRMOF-1, and Cu-BTC.
+- **Trust the defaults.** The default workflow uses `spacing=0.5` Å, Bondi radii with CRC fallback, and a 0.15 Å band gap.
 - **Always run `enrich_segmentation_with_pocket_psds` first.** The pocket PSD is sampled in Rust and reused by both the typing and any downstream RAG feature code — running it once keeps the pipeline fast.
 - **Inspect `typed.rep_to_type` first** if results look wrong. If a known single cage has been split into two `type_id`s, the bands are too aggressive; if two chemically different cages are merged, the fingerprint merge is too lenient.
 - **After changing radii**, re-check the type count and `typed.rep_to_type`: type counts are calibrated to the Bondi, 0.5 Å regime (see the caution above).

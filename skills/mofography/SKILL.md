@@ -32,7 +32,7 @@ Install scripts: `scripts/install_mofography.sh` (Linux/macOS), `scripts/install
 
 ## Core workflow
 
-Input is an ASE `Atoms` object with a periodic cell. Everything starts from a distance grid.
+Input is an ASE `Atoms` object with a periodic cell. The distance grid uses Bondi framework radii with CRC fallback by default. For an alternative, pass `vdw_radii_angstrom(atoms, "crc")` or `vdw_radii_angstrom(atoms, "alvarez")` as `radii=`.
 
 ```python
 import numpy as np
@@ -64,7 +64,7 @@ Useful keys of `seg`: `dgrid`, `regions`, `regions_pbc`, `regions_padded`, `all_
 
 ## Textural properties
 
-Pass the segmentation result `seg` (it carries the grid) plus `atoms`. Probe radius is in Å (1.2 ≈ helium-like point probe).
+Pass the segmentation result `seg` (it carries the grid) plus `atoms`. Probe radius is in Å. The examples below use 1.2 Å.
 
 ```python
 # Diameters (Å): returns (LCD, PLD, LIS, dgrid). LIS = largest included sphere along percolating pathways.
@@ -113,7 +113,7 @@ Meaning of the terms (keep them consistent in explanations):
 - Mesh surface area is also available: `mgr.compute_surface_area_mesh_winding(seg, atoms, probe_radius=...)`.
 - Deprecated aliases you will see in older scripts: `compute_surface_area_from_results_mc` -> `compute_surface_area_mc_winding`, `compute_surface_area_from_results` -> `compute_surface_area_mesh_winding`. `compute_void_volume_from_results` is the underlying implementation that `compute_void_volume_from_results_winding` wraps. Prefer the `*_winding` names in new code.
 
-Sanity check on `P1-IRMOF-1.cif` at spacing 0.5 (Bondi radii): LCD ≈ 15.1 Å, PLD ≈ 7.9 Å, 8 pockets, SA ≈ 3.9e3 m²/g, void volume ≈ 0.93 cm³/g. With CRC radii (below): SA ≈ 3.7e3 m²/g, void volume ≈ 0.94 cm³/g.
+Sanity check on `P1-IRMOF-1.cif` at 0.5 Å spacing and a 1.2 Å probe radius. Bondi with CRC fallback gives LCD 15.08 Å, PLD 7.91 Å, 8 pockets, approximately 3,719 m²/g accessible MC surface area and 0.927 cm³/g accessible void volume. CRC gives approximately 3,675 m²/g and 0.938 cm³/g with the same settings.
 
 ## Settings used for the paper (Zeo++/PoreBlazer comparison)
 
@@ -129,7 +129,7 @@ seg = mgr.do_periodic_segmentation_rust(
 )
 ```
 
-Probe 1.2 Å (He) for surface area and volume, 50,000 MC samples with shell thickness 0.5 Å, seed 42.
+Probe radius 1.2 Å for surface area and volume, 50,000 MC samples with shell thickness 0.5 Å, seed 42.
 Run the unit cell directly: `dgrid_from_atoms_rust` handles non-orthogonal cells correctly, so no supercell is needed. Add `kwargs={"window_fp_for_lis": True}` to the LIS call for small cells so the LIS is not missed.
 
 ## Windows
@@ -146,7 +146,7 @@ for c in seg["connections"]:
 ```
 
 `mofography.helper.trim_connections_to_unique_regions(connections, seg["unique_regions"])` keeps only connections that touch at least one region inside the central cell (use it for unit-cell pore graphs and plots).
-For IRMOF-1 the windows come out at 7.4 to 7.9 Å.
+For IRMOF-1 the valid window diameters range from 7.36 to 7.91 Å with Bondi and CRC fallback.
 
 ## Pocket types
 
@@ -167,7 +167,7 @@ typed.n_types, typed.n_pockets, typed.type_summary           # type_summary: lis
 
 Shortcut with the same result: `enriched = mgr.enrich_segmentation_with_pocket_psds(seg, atoms)` then
 `typed = mgr.assign_pocket_types(enriched, atoms, method="env_cluster")` (a thin wrapper of the function above).
-By default typing reads `max_r` bands from a second Bondi/CRC grid; pass `typing_radii="segmentation"` to use the segmentation grid instead.
+By default typing reads `max_r` bands from a second grid built with Bondi radii and CRC fallback. Set `typing_radii="crc"` or `"alvarez"` to use another table, or `"segmentation"` to reuse the segmentation grid.
 
 ## Visualization
 

@@ -115,14 +115,14 @@ print(f"PBC pockets: {len(seg['maxima_pbc'])} | PBC groups: {n_pbc_groups}")
 
 We sweep probe radii and count **PBC-complete pocket groups** that still percolate (via `compute_accessible_psd_from_results`, same winding logic as `compute_psd_global_accessible`).
 
-Probe radii are taken from the **Bondi van der Waals table** (the same CRC/Bondi table mofography uses for atoms, `mofography.vdw_radii.CRC_VDW_RADII_PM`), by **element name**: H 1.20, He 1.40, N 1.55, Ar 1.88 Å. Any of these can be the probe (nitrogen is the usual choice for textural properties, helium and hydrogen are common too), as long as the radius matches the name you report and you use it consistently across properties. For this tutorial the choice only matters for contrast: in Cu-BTC, H, He and N all reach every pocket, while Ar is large enough to be blocked from the small cages.
+Probe radii are taken from the **Bondi van der Waals table** (`mofography.vdw_radii.BONDI_VDW_RADII_PM`), by **element name**: H 1.20, He 1.40, N 1.55, Ar 1.88 Å. Any of these can be the probe (nitrogen is the usual choice for textural properties, helium and hydrogen are common too), as long as the radius matches the name you report and you use it consistently across properties. For this tutorial the choice only matters for contrast: in Cu-BTC, H, He and N all reach every pocket, while Ar is large enough to be blocked from the small cages.
 
 ```{python}
 regions = seg["regions"]
 void_voxels = int((regions != 0).sum())
-from mofography.vdw_radii import CRC_VDW_RADII_PM
+from mofography.vdw_radii import BONDI_VDW_RADII_PM
 probe_names = ["H", "He", "N", "Ar"]
-probe_candidates = [float(CRC_VDW_RADII_PM[n]) / 100.0 for n in probe_names]  # Å, Bondi table
+probe_candidates = [float(BONDI_VDW_RADII_PM[n]) / 100.0 for n in probe_names]  # Å, Bondi table
 
 print(f"{'probe':>6} {'r (Å)':>6}  {'PBC groups acc':>16}  {'void frac acc':>14}")
 accessible_rows = []
@@ -143,7 +143,7 @@ for name, pr in zip(probe_names, probe_candidates):
 
 # Ar (Bondi 1.88 Å): small tetrahedral pockets drop out; large/medium cages remain.
 probe_name = "Ar"
-probe_radius = float(CRC_VDW_RADII_PM[probe_name]) / 100.0
+probe_radius = float(BONDI_VDW_RADII_PM[probe_name]) / 100.0
 acc_groups, void_frac = next(r[1:] for r in accessible_rows if r[0] == probe_radius)
 print(
     f"\nUsing {probe_name} probe, radius = {probe_radius:.2f} Å: "
@@ -152,7 +152,7 @@ print(
 )
 ```
 
-H, He and N reach every pocket (void fraction 1). **Ar (1.88 Å)** removes the eight small-cage PBC groups while keeping the medium and large cages—clear contrast for accessible PSDs.
+H, He and N reach all 16 pocket groups. Ar at 1.88 Å reaches the eight medium and large groups, which contain 92.4% of the segmented void voxels.
 
 ## Step 3: Global PSD — all void vs accessible (peak-normalized)
 
@@ -208,7 +208,7 @@ print(f"Global peak (accessible @ {probe_name} {probe_radius:.2f} Å): {pk_acc:.
 
 ![Cu-BTC global PSD: all void vs probe-accessible](tutorial_images/psd_global_cubtc.png)
 
-The global all-void curve peaks near **12.6 Å**; the **~5.6 Å small-cage mode is absent** because those pockets contribute little volume. Accessible global PSD with the Ar probe peaks among the remaining large cages (small pockets already non-percolating).
+The global all-void curve peaks near **11.9 Å**. The small cages contribute too little volume to produce a distinct global peak. Accessible global PSD with the Ar probe peaks among the remaining large cages (small pockets already non-percolating).
 
 ## Step 4: Pocket-wise PSD — three cage families
 
@@ -224,10 +224,10 @@ pocket_psds = mgr.compute_psds_pocketwise_rust(
 
 def cage_family(diameter):
     if diameter < 7.0:
-        return "small cage (~5.6 Å)"
+        return "small cage"
     if diameter < 12.0:
-        return "medium cage (~11 Å)"
-    return "large cage (~12.6 Å)"
+        return "medium cage"
+    return "large cage"
 
 family_hist = {}
 family_members = {}
@@ -243,9 +243,9 @@ for g in seg["pbc_groups"]:
 y_global_overlay = y_all
 
 colors = {
-    "small cage (~5.6 Å)": "#d62728",
-    "medium cage (~11 Å)": "#1f77b4",
-    "large cage (~12.6 Å)": "#2ca02c",
+    "small cage": "#d62728",
+    "medium cage": "#1f77b4",
+    "large cage": "#2ca02c",
 }
 
 fig_pock = go.Figure()
@@ -281,7 +281,7 @@ print("Pocket families:", {k: len(v) for k, v in family_members.items()})
 
 ![Cu-BTC pocket-wise PSD by cage family vs global](tutorial_images/psd_pocketwise_cubtc.png)
 
-Pocket-wise sampling reveals **three peaks** (paper modes near 5.6, 11, and 13 Å); the global uniform curve shows essentially **one** dominant peak.
+Pocket-wise sampling with the current default resolves three family peaks near 5.4, 10.9 and 11.9 Å. The global curve has one dominant peak near 11.9 Å.
 
 ## Step 5: Pocket-wise accessible PSD at the chosen probe
 

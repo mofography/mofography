@@ -30,7 +30,7 @@ def test_segmentation_records_radii_only_when_told():
     assert silent["vdw_radii_by_symbol"] is None
 
     told = mgr.do_periodic_segmentation_rust(dgrid, atoms, vdw_radii_set="bondi_crc_fallback", **kwargs)["input_params"]
-    assert told["vdw_radii_by_symbol"] == {"H": 1.2, "C": 1.7, "O": 1.52, "Cu": 1.7}
+    assert told["vdw_radii_by_symbol"] == {"H": 1.2, "C": 1.7, "O": 1.52, "Cu": 1.96}
 
 
 def test_other_entry_points_use_default_radii():
