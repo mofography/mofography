@@ -73,7 +73,7 @@ its version:
 
 ```{python}
 import shutil, subprocess
-print("mgrcli on PATH:", shutil.which("mgrcli"))
+print("mgrcli on PATH:", shutil.which("mgrcli") is not None)
 print(subprocess.run(["mgrcli", "--version"], capture_output=True, text=True).stdout.strip())
 ```
 
@@ -86,7 +86,7 @@ all you need to get the full pore-network picture:
 mgrcli process IRMOF-1.cif \
   --dgrid-method rust_exact \
   --vdw-radii-set bondi \
-  --b rust_det \
+  --backend rust_det \
   --pore-dia \
   --psd \
   --rag
@@ -106,7 +106,7 @@ Add `--types` to also detect pocket-type families via `env_cluster`:
 
 ```bash
 mgrcli process IRMOF-1.cif \
-  --dgrid-method rust_exact --vdw-radii-set bondi --b rust_det \
+  --dgrid-method rust_exact --vdw-radii-set bondi --backend rust_det \
   --pore-dia --psd --rag --types
 ```
 
@@ -123,8 +123,6 @@ layout for batch HTS runs).
 import os, subprocess, shutil, pathlib
 from pathlib import Path
 
-os.chdir(Path("/Users/arungopalan/repos/mofography/docs"))
-
 out_dir = Path("hts_output/IRMOF-1")
 if out_dir.exists():
     shutil.rmtree(out_dir)
@@ -135,7 +133,7 @@ result = subprocess.run(
         "-o", str(out_dir),
         "--dgrid-method", "rust_exact",
         "--vdw-radii-set", "bondi",
-        "--b", "rust_det",
+        "--backend", "rust_det",
         "--pore-dia", "--psd", "--rag", "--types",
         "--disable-tqdm",
     ],
@@ -201,9 +199,9 @@ with np.load(out_dir / "IRMOF-1_results.npz", allow_pickle=True) as z:
     print(f"  regions_pbc shape:     {z['regions_pbc'].shape}")
     print(f"  n maxima (pbc):        {len(z['maxima_pbc'])}")
     conns = z['connections']
-    # Stored as a 0-d object array — .item() unpacks the inner Python list
+    # Stored as a 0-d object array — .item() unpacks the inner dictionary of arrays
     conn_list = conns.item() if conns.dtype == object and conns.shape == () else conns
-    print(f"  n connections:         {len(conn_list)}")
+    print(f"  n connections:         {len(conn_list['regions'])}")
     if 'pocket_type_summary' in z.files:
         summary = z['pocket_type_summary']
         # Stored as a 0-d object array containing a Python list[dict]
