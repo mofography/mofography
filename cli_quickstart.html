@@ -361,8 +361,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link" data-scroll-target="#prerequisites">Prerequisites</a></li>
   <li><a href="#installation" id="toc-installation" class="nav-link" data-scroll-target="#installation">Installation</a>
   <ul class="collapse">
-  <li><a href="#from-pypi-recommended" id="toc-from-pypi-recommended" class="nav-link" data-scroll-target="#from-pypi-recommended">From PyPI (recommended)</a></li>
-  <li><a href="#from-source-editable" id="toc-from-source-editable" class="nav-link" data-scroll-target="#from-source-editable">From source (editable)</a></li>
   <li><a href="#sanity-check" id="toc-sanity-check" class="nav-link" data-scroll-target="#sanity-check">Sanity check</a></li>
   </ul></li>
   <li><a href="#the-canonical-command" id="toc-the-canonical-command" class="nav-link" data-scroll-target="#the-canonical-command">The canonical command</a></li>
@@ -448,33 +446,38 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="installation" class="level2">
 <h2 class="anchored" data-anchor-id="installation">Installation</h2>
-<section id="from-pypi-recommended" class="level3">
-<h3 class="anchored" data-anchor-id="from-pypi-recommended">From PyPI (recommended)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install mgrcli</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>This pulls in <code>mgrcli</code> plus its pinned runtime dependencies (<code>ase</code>, <code>pymatgen</code>, <code>plotly</code>, <code>scikit-image</code>, <code>networkx</code>, …) and the prebuilt Rust extension for your platform.</p>
-</section>
-<section id="from-source-editable" class="level3">
-<h3 class="anchored" data-anchor-id="from-source-editable">From source (editable)</h3>
-<p>If you want to hack on the CLI or pin a development branch:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/arung-northwestern/mgr_cli_py.git</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_cli_py/python_cli</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>mgrcli</code> is not on PyPI. Install it from source as shown here. It is a separate tool from the <code>mofography</code> library, which you install with <code>pip install mofography</code>.</p>
+</div>
+</div>
+<p>You need <a href="https://rustup.rs/">Rust</a>, because the install compiles the Rust extension.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/arung-northwestern/mgr_cli_py.git</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_cli_py</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>pip install -e .</code> picks up your local edits to <code>mgrcli/cli.py</code> without a reinstall.</p>
-</section>
 <section id="sanity-check" class="level3">
 <h3 class="anchored" data-anchor-id="sanity-check">Sanity check</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> <span class="at">--version</span>     <span class="co"># prints the package version</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> <span class="at">--help</span>        <span class="co"># top-level subcommand list</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> <span class="at">--version</span>     <span class="co"># prints the package version</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> <span class="at">--help</span>        <span class="co"># top-level subcommand list</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>In a Python notebook, you can also confirm the binary is on <code>PATH</code> and report its version:</p>
-<div id="3608f97a" class="cell" data-execution_count="2">
+<div id="90c8fa21" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shutil, subprocess</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mgrcli on PATH:"</span>, shutil.which(<span class="st">"mgrcli"</span>))</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(subprocess.run([<span class="st">"mgrcli"</span>, <span class="st">"--version"</span>], capture_output<span class="op">=</span><span class="va">True</span>, text<span class="op">=</span><span class="va">True</span>).stdout.strip())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shutil, subprocess</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"mgrcli on PATH:"</span>, shutil.which(<span class="st">"mgrcli"</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(subprocess.run([<span class="st">"mgrcli"</span>, <span class="st">"--version"</span>], capture_output<span class="op">=</span><span class="va">True</span>, text<span class="op">=</span><span class="va">True</span>).stdout.strip())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>mgrcli on PATH: /Users/arungopalan/miniforge3/envs/mgr_env/bin/mgrcli
+<pre><code>mgrcli on PATH: True
 mgrcli 2026.05.16.0</code></pre>
 </div>
 </div>
@@ -483,13 +486,13 @@ mgrcli 2026.05.16.0</code></pre>
 <section id="the-canonical-command" class="level2">
 <h2 class="anchored" data-anchor-id="the-canonical-command">The canonical command</h2>
 <p>For most MOFs — IRMOF-1, UiO-66, ZIF-8, HKUST-1 — this one command is all you need to get the full pore-network picture:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="dt">\</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dgrid-method</span> rust_exact <span class="dt">\</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--vdw-radii-set</span> bondi <span class="dt">\</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--b</span> rust_det <span class="dt">\</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pore-dia</span> <span class="dt">\</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--psd</span> <span class="dt">\</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--rag</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dgrid-method</span> rust_exact <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--vdw-radii-set</span> bondi <span class="dt">\</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--backend</span> rust_det <span class="dt">\</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pore-dia</span> <span class="dt">\</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--psd</span> <span class="dt">\</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--rag</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>It:</p>
 <ol type="1">
 <li>Computes the <strong>distance grid</strong> with the thread-parallel <code>rust_exact</code> backend (default-correct for all cell types).</li>
@@ -499,49 +502,47 @@ mgrcli 2026.05.16.0</code></pre>
 <li>Saves the <strong>RAG</strong> as a pickle for downstream graph work.</li>
 </ol>
 <p>Add <code>--types</code> to also detect pocket-type families via <code>env_cluster</code>:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="dt">\</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dgrid-method</span> rust_exact <span class="at">--vdw-radii-set</span> bondi <span class="at">--b</span> rust_det <span class="dt">\</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pore-dia</span> <span class="at">--psd</span> <span class="at">--rag</span> <span class="at">--types</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--dgrid-method</span> rust_exact <span class="at">--vdw-radii-set</span> bondi <span class="at">--backend</span> rust_det <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--pore-dia</span> <span class="at">--psd</span> <span class="at">--rag</span> <span class="at">--types</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is the command to copy-paste for a “one-shot full analysis”.</p>
 </section>
 <section id="end-to-end-smoke-test" class="level2">
 <h2 class="anchored" data-anchor-id="end-to-end-smoke-test">End-to-end smoke test</h2>
 <p>Run the canonical command from inside this docs folder. The output lands in <code>hts_output/IRMOF-1/</code> (the convention used by the Streamlit HTS tab — any directory you pass to <code>-o</code> works, but <code>hts_output/&lt;stem&gt;/</code> is the standard layout for batch HTS runs).</p>
-<div id="f55f2847" class="cell" data-execution_count="3">
+<div id="52c992d1" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os, subprocess, shutil, pathlib</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>os.chdir(Path(<span class="st">"/Users/arungopalan/repos/mofography/docs"</span>))</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> Path(<span class="st">"hts_output/IRMOF-1"</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> out_dir.exists():</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    shutil.rmtree(out_dir)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> subprocess.run(</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    [</span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mgrcli"</span>, <span class="st">"process"</span>, <span class="st">"IRMOF-1.cif"</span>,</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"-o"</span>, <span class="bu">str</span>(out_dir),</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--dgrid-method"</span>, <span class="st">"rust_exact"</span>,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--vdw-radii-set"</span>, <span class="st">"bondi"</span>,</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--b"</span>, <span class="st">"rust_det"</span>,</span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--pore-dia"</span>, <span class="st">"--psd"</span>, <span class="st">"--rag"</span>, <span class="st">"--types"</span>,</span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--disable-tqdm"</span>,</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    ],</span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    capture_output<span class="op">=</span><span class="va">True</span>, text<span class="op">=</span><span class="va">True</span>, timeout<span class="op">=</span><span class="dv">300</span>,</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"returncode:"</span>, result.returncode)</span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- stdout (tail) ---"</span>)</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(result.stdout.splitlines()[<span class="op">-</span><span class="dv">20</span>:]))</span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> result.returncode <span class="op">!=</span> <span class="dv">0</span>:</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"--- stderr (tail) ---"</span>)</span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(result.stderr.splitlines()[<span class="op">-</span><span class="dv">20</span>:]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os, subprocess, shutil, pathlib</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> Path(<span class="st">"hts_output/IRMOF-1"</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> out_dir.exists():</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    shutil.rmtree(out_dir)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> subprocess.run(</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    [</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="st">"mgrcli"</span>, <span class="st">"process"</span>, <span class="st">"IRMOF-1.cif"</span>,</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>        <span class="st">"-o"</span>, <span class="bu">str</span>(out_dir),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--dgrid-method"</span>, <span class="st">"rust_exact"</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--vdw-radii-set"</span>, <span class="st">"bondi"</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--backend"</span>, <span class="st">"rust_det"</span>,</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--pore-dia"</span>, <span class="st">"--psd"</span>, <span class="st">"--rag"</span>, <span class="st">"--types"</span>,</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="st">"--disable-tqdm"</span>,</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    ],</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    capture_output<span class="op">=</span><span class="va">True</span>, text<span class="op">=</span><span class="va">True</span>, timeout<span class="op">=</span><span class="dv">300</span>,</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"returncode:"</span>, result.returncode)</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- stdout (tail) ---"</span>)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(result.stdout.splitlines()[<span class="op">-</span><span class="dv">20</span>:]))</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> result.returncode <span class="op">!=</span> <span class="dv">0</span>:</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"--- stderr (tail) ---"</span>)</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">"</span>.join(result.stderr.splitlines()[<span class="op">-</span><span class="dv">20</span>:]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>returncode: 0
 --- stdout (tail) ---
-Region 8: 1000 samples, mean pore size: 10.70 Å, std: 2.54 Å
+Region 8: 1000 samples, mean pore size: 14.87 Å, std: 0.97 Å
   Pocket PSD: 1000 samples/region, 8 regions
 Uniform PSD saved to: hts_output/IRMOF-1/IRMOF-1_psd_psd_uniform.csv
 Pocket PSD saved to: hts_output/IRMOF-1/IRMOF-1_psd_psd_pockets.csv
@@ -551,14 +552,14 @@ Detecting pocket types (env_cluster)...
 Creating region-wise PSD plots...
 Unique region labels found: [1 2 3 4 5 6 7 8]
 Found 8 unique regions/pockets
-Region 1: 1000 samples, mean pore size: 14.89 Å, std: 0.93 Å
-Region 2: 1000 samples, mean pore size: 11.64 Å, std: 0.41 Å
-Region 3: 1000 samples, mean pore size: 14.10 Å, std: 1.10 Å
-Region 4: 1000 samples, mean pore size: 11.23 Å, std: 0.24 Å
-Region 5: 1000 samples, mean pore size: 14.07 Å, std: 1.17 Å
-Region 6: 1000 samples, mean pore size: 14.14 Å, std: 1.05 Å
-Region 7: 1000 samples, mean pore size: 11.64 Å, std: 0.36 Å
-Region 8: 1000 samples, mean pore size: 11.65 Å, std: 0.35 Å
+Region 1: 1000 samples, mean pore size: 11.67 Å, std: 0.25 Å
+Region 2: 1000 samples, mean pore size: 14.13 Å, std: 1.04 Å
+Region 3: 1000 samples, mean pore size: 11.65 Å, std: 0.35 Å
+Region 4: 1000 samples, mean pore size: 11.23 Å, std: 0.22 Å
+Region 5: 1000 samples, mean pore size: 11.66 Å, std: 0.32 Å
+Region 6: 1000 samples, mean pore size: 14.13 Å, std: 1.00 Å
+Region 7: 1000 samples, mean pore size: 14.10 Å, std: 1.08 Å
+Region 8: 1000 samples, mean pore size: 14.81 Å, std: 1.11 Å
 Found 2 pocket types (env_cluster, probe PSD r=1.200 Å)
 Results saved to: hts_output/IRMOF-1/IRMOF-1_results.npz</code></pre>
 </div>
@@ -568,18 +569,19 @@ Results saved to: hts_output/IRMOF-1/IRMOF-1_results.npz</code></pre>
 <section id="output-directory-structure" class="level2">
 <h2 class="anchored" data-anchor-id="output-directory-structure">Output directory structure</h2>
 <p>After the smoke test, <code>hts_output/IRMOF-1/</code> contains:</p>
-<div id="ce06d35a" class="cell" data-execution_count="4">
+<div id="329235a9" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> <span class="bu">sorted</span>(out_dir.iterdir()):</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>p<span class="sc">.</span>stat()<span class="sc">.</span>st_size<span class="sc">:&gt;9,d}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> p <span class="kw">in</span> <span class="bu">sorted</span>(out_dir.iterdir()):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>p<span class="sc">.</span>stat()<span class="sc">.</span>st_size<span class="sc">:&gt;9,d}</span><span class="ss">  </span><span class="sc">{</span>p<span class="sc">.</span>name<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>      101  IRMOF-1_pore_dia.csv
-   35,963  IRMOF-1_psd_psd_pockets.csv
-    4,176  IRMOF-1_psd_psd_uniform.csv
+<pre><code>  559,815  IRMOF-1_percolation_history.json
+      101  IRMOF-1_pore_dia.csv
+   35,923  IRMOF-1_psd_psd_pockets.csv
+    4,140  IRMOF-1_psd_psd_uniform.csv
     7,411  IRMOF-1_rag_clustered.pkl
-  193,106  IRMOF-1_results.npz</code></pre>
+  193,439  IRMOF-1_results.npz</code></pre>
 </div>
 </div>
 <table class="caption-top table">
@@ -664,12 +666,12 @@ Results saved to: hts_output/IRMOF-1/IRMOF-1_results.npz</code></pre>
 </tbody>
 </table>
 <p>For a look at what the 3D outputs resemble, see the <a href="interactive/irmof1_pockets_windows_threejs.html" target="_blank">IRMOF-1 interactive scene</a>.</p>
-<div id="70d33e0d" class="cell" data-execution_count="5">
+<div id="55f35108" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- IRMOF-1_pore_dia.csv ---"</span>)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.read_csv(out_dir <span class="op">/</span> <span class="st">"IRMOF-1_pore_dia.csv"</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"--- IRMOF-1_pore_dia.csv ---"</span>)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.read_csv(out_dir <span class="op">/</span> <span class="st">"IRMOF-1_pore_dia.csv"</span>).to_string(index<span class="op">=</span><span class="va">False</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>--- IRMOF-1_pore_dia.csv ---
@@ -684,39 +686,39 @@ Percolation history points 80.000 count</code></pre>
 <section id="reading-the-.npz-back-in-python" class="level2">
 <h2 class="anchored" data-anchor-id="reading-the-.npz-back-in-python">Reading the .npz back in Python</h2>
 <p>The CLI saves a compressed NumPy archive so you can mix batch CLI runs with custom Python post-processing without re-running segmentation.</p>
-<div id="8c3c82f9" class="cell" data-execution_count="6">
+<div id="4caf1126" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The CLI's results .npz contains object arrays (connections, pocket_type_summary,</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># mat_atoms, ...), so allow_pickle=True is required.</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> np.load(out_dir <span class="op">/</span> <span class="st">"IRMOF-1_results.npz"</span>, allow_pickle<span class="op">=</span><span class="va">True</span>) <span class="im">as</span> z:</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"keys:"</span>, <span class="bu">sorted</span>(z.files))</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  dgrid shape:           </span><span class="sc">{</span>z[<span class="st">'dgrid'</span>]<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  regions_pbc shape:     </span><span class="sc">{</span>z[<span class="st">'regions_pbc'</span>]<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  n maxima (pbc):        </span><span class="sc">{</span><span class="bu">len</span>(z[<span class="st">'maxima_pbc'</span>])<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    conns <span class="op">=</span> z[<span class="st">'connections'</span>]</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Stored as a 0-d object array — .item() unpacks the inner Python list</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    conn_list <span class="op">=</span> conns.item() <span class="cf">if</span> conns.dtype <span class="op">==</span> <span class="bu">object</span> <span class="kw">and</span> conns.shape <span class="op">==</span> () <span class="cf">else</span> conns</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  n connections:         </span><span class="sc">{</span><span class="bu">len</span>(conn_list)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'pocket_type_summary'</span> <span class="kw">in</span> z.files:</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        summary <span class="op">=</span> z[<span class="st">'pocket_type_summary'</span>]</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Stored as a 0-d object array containing a Python list[dict]</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> summary.dtype <span class="op">==</span> <span class="bu">object</span> <span class="kw">and</span> summary.shape <span class="op">==</span> ():</span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>            summary <span class="op">=</span> summary.item()</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  n pocket types:        </span><span class="sc">{</span><span class="bu">len</span>(summary)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> t <span class="kw">in</span> summary:</span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"    type </span><span class="sc">{</span>t[<span class="st">'type_id'</span>]<span class="sc">}</span><span class="ss">: n=</span><span class="sc">{</span>t[<span class="st">'n_pockets'</span>]<span class="sc">}</span><span class="ss">, "</span></span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f"max_r ∈ [</span><span class="sc">{</span>t[<span class="st">'max_r_min_a'</span>]<span class="sc">:.2f}</span><span class="ss">, </span><span class="sc">{</span>t[<span class="st">'max_r_max_a'</span>]<span class="sc">:.2f}</span><span class="ss">] Å, "</span></span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f"vol ∈ [</span><span class="sc">{</span>t[<span class="st">'volume_min_a3'</span>]<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>t[<span class="st">'volume_max_a3'</span>]<span class="sc">:.0f}</span><span class="ss">] Å³"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The CLI's results .npz contains object arrays (connections, pocket_type_summary,</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># mat_atoms, ...), so allow_pickle=True is required.</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> np.load(out_dir <span class="op">/</span> <span class="st">"IRMOF-1_results.npz"</span>, allow_pickle<span class="op">=</span><span class="va">True</span>) <span class="im">as</span> z:</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"keys:"</span>, <span class="bu">sorted</span>(z.files))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  dgrid shape:           </span><span class="sc">{</span>z[<span class="st">'dgrid'</span>]<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  regions_pbc shape:     </span><span class="sc">{</span>z[<span class="st">'regions_pbc'</span>]<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  n maxima (pbc):        </span><span class="sc">{</span><span class="bu">len</span>(z[<span class="st">'maxima_pbc'</span>])<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    conns <span class="op">=</span> z[<span class="st">'connections'</span>]</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Stored as a 0-d object array — .item() unpacks the inner dictionary of arrays</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    conn_list <span class="op">=</span> conns.item() <span class="cf">if</span> conns.dtype <span class="op">==</span> <span class="bu">object</span> <span class="kw">and</span> conns.shape <span class="op">==</span> () <span class="cf">else</span> conns</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  n connections:         </span><span class="sc">{</span><span class="bu">len</span>(conn_list[<span class="st">'regions'</span>])<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">'pocket_type_summary'</span> <span class="kw">in</span> z.files:</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>        summary <span class="op">=</span> z[<span class="st">'pocket_type_summary'</span>]</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Stored as a 0-d object array containing a Python list[dict]</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> summary.dtype <span class="op">==</span> <span class="bu">object</span> <span class="kw">and</span> summary.shape <span class="op">==</span> ():</span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>            summary <span class="op">=</span> summary.item()</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"  n pocket types:        </span><span class="sc">{</span><span class="bu">len</span>(summary)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> t <span class="kw">in</span> summary:</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>            <span class="bu">print</span>(<span class="ss">f"    type </span><span class="sc">{</span>t[<span class="st">'type_id'</span>]<span class="sc">}</span><span class="ss">: n=</span><span class="sc">{</span>t[<span class="st">'n_pockets'</span>]<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f"max_r ∈ [</span><span class="sc">{</span>t[<span class="st">'max_r_min_a'</span>]<span class="sc">:.2f}</span><span class="ss">, </span><span class="sc">{</span>t[<span class="st">'max_r_max_a'</span>]<span class="sc">:.2f}</span><span class="ss">] Å, "</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>                  <span class="ss">f"vol ∈ [</span><span class="sc">{</span>t[<span class="st">'volume_min_a3'</span>]<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>t[<span class="st">'volume_max_a3'</span>]<span class="sc">:.0f}</span><span class="ss">] Å³"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>keys: ['accessibility_method', 'all_maxima', 'cif_path', 'close_or_inside_maxima', 'close_or_inside_regions', 'connections', 'dfsd', 'dgrid', 'final_clusters', 'input_params', 'isovalue', 'lcd', 'mat_atoms', 'maxima', 'maxima_info', 'maxima_pbc', 'maxima_pbc_dict', 'maxima_radii', 'maxima_relative_locations', 'pbc_groups', 'percolation_history', 'percolation_source', 'pld', 'pld_locations', 'plr_clusters_winding', 'plr_radius_winding', 'plr_threshold_candidate_winding', 'pocket_rep_to_type', 'pocket_type_summary', 'pocket_types_detected', 'pocket_typing_audit', 'pocket_typing_method', 'pocket_typing_radii', 'probe_radius_psd_used', 'psd_pocket', 'psd_source', 'psd_uniform', 'rag', 'regions', 'regions_cluster', 'regions_pbc', 'spacing', 'timing_results', 'unique_regions']
+<pre><code>keys: ['accessibility_method', 'all_maxima', 'cif_path', 'close_or_inside_maxima', 'close_or_inside_regions', 'connections', 'dfsd', 'dgrid', 'final_clusters', 'input_params', 'isovalue', 'lcd', 'mat_atoms', 'maxima', 'maxima_info', 'maxima_pbc', 'maxima_pbc_dict', 'maxima_radii', 'maxima_relative_locations', 'pbc_groups', 'percolation_history', 'percolation_source', 'pld', 'pld_locations', 'plr_clusters_winding', 'plr_radius_winding', 'plr_threshold_candidate_winding', 'pocket_rep_to_type', 'pocket_type_summary', 'pocket_types_detected', 'pocket_typing_audit', 'pocket_typing_method', 'pocket_typing_radii', 'probe_radius_psd_used', 'psd_pocket', 'psd_source', 'psd_uniform', 'rag', 'regions', 'regions_cluster', 'regions_pbc', 'spacing', 'supercell_nx', 'supercell_ny', 'supercell_nz', 'timing_results', 'unique_regions']
   dgrid shape:           (52, 52, 52)
   regions_pbc shape:     (52, 52, 52)
   n maxima (pbc):        8
-  n connections:         5
+  n connections:         54
   n pocket types:        2
     type 0: n=4, max_r ∈ [5.63, 5.85] Å, vol ∈ [1017, 1108] Å³
     type 1: n=4, max_r ∈ [7.18, 7.54] Å, vol ∈ [2281, 2479] Å³</code></pre>
@@ -857,12 +859,12 @@ Percolation history points 80.000 count</code></pre>
 <tr class="odd">
 <td><code>bondi</code></td>
 <td>Bondi (1964)</td>
-<td><strong>Default.</strong> Matches the web app and the validated canonical workflow.</td>
+<td><strong>Default.</strong> Uses CRC where Bondi has no entry.</td>
 </tr>
 <tr class="even">
 <td><code>crc</code></td>
 <td>CRC Handbook</td>
-<td>Slightly smaller radii on metals; can change pocket-typing band counts.</td>
+<td>Uses mendeleev’s CRC column for all elements with a radius.</td>
 </tr>
 <tr class="odd">
 <td><code>alvarez</code></td>
@@ -1192,29 +1194,29 @@ Percolation history points 80.000 count</code></pre>
 <section id="re-running-from-a-saved-config" class="level2">
 <h2 class="anchored" data-anchor-id="re-running-from-a-saved-config">Re-running from a saved config</h2>
 <p>If you’ve been clicking around the web app and want to capture the exact parameter set as a JSON config:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> generate-config <span class="at">-o</span> my_run.json</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="co"># edit my_run.json …</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="at">-c</span> my_run.json</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> generate-config <span class="at">-o</span> my_run.json</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># edit my_run.json …</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process IRMOF-1.cif <span class="at">-c</span> my_run.json</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>generate-config</code> writes a config matching the current defaults (web profile by default; <code>--profile legacy</code> for the older batch defaults). The process subcommand accepts it via <code>-c/--config</code>.</p>
 </section>
 <section id="processing-many-cifs" class="level2">
 <h2 class="anchored" data-anchor-id="processing-many-cifs">Processing many CIFs</h2>
 <p>The positional argument is variadic — pass as many CIFs as you like:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process mofs/<span class="pp">*</span>.cif <span class="at">-o</span> ./results/ <span class="at">--pore-dia</span> <span class="at">--psd</span> <span class="at">--rag</span> <span class="at">--disable-tqdm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> process mofs/<span class="pp">*</span>.cif <span class="at">-o</span> ./results/ <span class="at">--pore-dia</span> <span class="at">--psd</span> <span class="at">--rag</span> <span class="at">--disable-tqdm</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Each CIF is processed in turn; outputs are prefixed with the CIF stem (<code>&lt;stem&gt;_results.npz</code>, <code>&lt;stem&gt;_pore_dia.csv</code>, …). Failed CIFs are logged and skipped — a single bad file does not abort the run.</p>
 </section>
 <section id="plotting-an-existing-.npz" class="level2">
 <h2 class="anchored" data-anchor-id="plotting-an-existing-.npz">Plotting an existing .npz</h2>
 <p>If you already saved a <code>*_results.npz</code> (via the CLI or the Python API) and want to (re)render its HTML viewer:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> plot IRMOF-1_results.npz <span class="at">-o</span> ./plots/ <span class="at">--plot-backend</span> threejs <span class="at">--theme</span> dark</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> plot IRMOF-1_results.npz <span class="at">-o</span> ./plots/ <span class="at">--plot-backend</span> threejs <span class="at">--theme</span> dark</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>plot</code> reads the .npz, attaches a <code>.html</code> viewer with the same name stem into the output directory, and respects the same <code>--plot-backend</code> / <code>--theme</code> / <code>--no-stylize</code> / <code>--surface-taubin-intensity</code> knobs as <code>--plot-html</code> on <code>process</code>.</p>
 </section>
 <section id="launching-the-web-app" class="level2">
 <h2 class="anchored" data-anchor-id="launching-the-web-app">Launching the web app</h2>
 <p>If you’d rather click through, <code>mgrcli interactive</code> boots the same Streamlit app you can use locally:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive             <span class="co"># default port</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive <span class="at">--port</span> 8501 <span class="co"># specific port</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive <span class="at">--clean</span>     <span class="co"># kill stale Streamlit processes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive             <span class="co"># default port</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive <span class="at">--port</span> 8501 <span class="co"># specific port</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="ex">mgrcli</span> interactive <span class="at">--clean</span>     <span class="co"># kill stale Streamlit processes first</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>interactive</code> is the same backend as the deployed Hugging Face Space; the CLI just removes the need to clone + install the Streamlit code by hand.</p>
 </section>
 <section id="when-to-drop-down-to-the-python-api" class="level2">

@@ -409,7 +409,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><p>Open a <strong>GitHub Release</strong> from the tag; paste a short note (paper, breaking changes, install hint).</p></li>
 <li><p>Verify from a clean checkout at the tag:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 2026.10.09.1</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import mofography as m; print(m.__version__, m.__git_revision__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-c</span> <span class="st">"import mofography as m; print(m.__version__)"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Expect <code>__version__</code> to match the tag (not <code>0+untagged…</code> or <code>.dirty</code>).</p></li>
 </ol>
 </section>
@@ -419,17 +419,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Software name: <strong>mofography</strong></li>
 <li>Version: tag string, e.g.&nbsp;<code>2026.10.09.1</code></li>
 <li>URL: <code>https://github.com/mofography/mofography</code></li>
-<li>Commit: full hash from the release (or <code>mofography.__git_revision__</code> at that tag)</li>
+<li>Commit: full hash of the release tag, shown on the GitHub release page</li>
 <li>Optional: copy the metadata block from <code>CITATION.cff</code> after updating <code>version</code></li>
 </ul>
 </section>
 <section id="example-wording-collaborators" class="level2">
 <h2 class="anchored" data-anchor-id="example-wording-collaborators">Example wording (collaborators)</h2>
-<p>Use the <strong>tag and commit from the release you actually ran</strong>, not <code>master</code>. Below uses release <code>2026.10.09.1</code> (commit <code>f873e50</code>) as a template—swap version/hash when citing a newer release.</p>
+<p>Use the <strong>tag and commit from the release you actually ran</strong>, not <code>master</code>. Below uses release <code>2026.10.09.1</code> (commit <code>e608d33</code>) as a template—swap version/hash when citing a newer release.</p>
 <section id="methods-or-software-paragraph-journal" class="level3">
 <h3 class="anchored" data-anchor-id="methods-or-software-paragraph-journal">Methods or software paragraph (journal)</h3>
 <blockquote class="blockquote">
-<p>Pore segmentation, graph construction, and visualization were performed with <strong>mofography</strong> version <strong>2026.10.09.1</strong> (Gopalan; https://github.com/mofography/mofography; release tag <code>2026.10.09.1</code>, commit <code>f873e50effd0bbe7d5a00ec3517394f96766a91b</code>).</p>
+<p>Pore segmentation, graph construction, and visualization were performed with <strong>mofography</strong> version <strong>2026.10.09.1</strong> (Gopalan; https://github.com/mofography/mofography; release tag <code>2026.10.09.1</code>, commit <code>e608d3385211e2431c8ff5702db761c50011eb51</code>).</p>
 </blockquote>
 </section>
 <section id="supporting-information-one-line" class="level3">
@@ -441,7 +441,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="proposal-facilities-software-section" class="level3">
 <h3 class="anchored" data-anchor-id="proposal-facilities-software-section">Proposal (facilities / software section)</h3>
 <blockquote class="blockquote">
-<p><strong>Open-source software:</strong> We use <strong>mofography</strong> (v2026.10.09.1), a Python package for pore analysis in nanoporous materials, obtained from the canonical repository https://github.com/mofography/mofography at release tag <code>2026.10.09.1</code> (commit <code>f873e50</code>). Interactive 3D outputs are generated with the project web application; archived analysis uses the tagged source code only.</p>
+<p><strong>Open-source software:</strong> We use <strong>mofography</strong> (v2026.10.09.1), a Python package for pore analysis in nanoporous materials, obtained from the canonical repository https://github.com/mofography/mofography at release tag <code>2026.10.09.1</code> (commit <code>e608d33</code>). Interactive 3D outputs are generated with the project web application; archived analysis uses the tagged source code only.</p>
 </blockquote>
 </section>
 <section id="latex-manual-bibitem-or-supplementary-refs" class="level3">
@@ -450,7 +450,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>A.~Gopalan,</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">\textit</span>{mofography} (version 2026.10.09.1),</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">\url</span>{https://github.com/mofography/mofography},</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>release tag 2026.10.09.1, commit f873e50effd0bbe7d5a00ec3517394f96766a91b,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>release tag 2026.10.09.1, commit e608d3385211e2431c8ff5702db761c50011eb51,</span>
 <span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>2026.</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>After Zenodo is enabled, add <code>doi = {...}</code> to that entry and cite the <strong>version DOI</strong> in addition to (or instead of) the raw GitHub URL, per journal rules.</p>
 </section>
@@ -471,7 +471,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="zenodo-reminder-do-this-when-the-paper-repo-goes-public" class="level2">
 <h2 class="anchored" data-anchor-id="zenodo-reminder-do-this-when-the-paper-repo-goes-public">Zenodo reminder (do this when the paper / repo goes public)</h2>
-<p><strong>Until <code>mofography/mofography</code> is public:</strong> cite <strong>GitHub release tag + commit</strong> (e.g.&nbsp;<code>2026.10.09.1</code>, <code>f873e50</code>). That is enough for the manuscript and for collaborators.</p>
+<p><strong>Until <code>mofography/mofography</code> is public:</strong> cite <strong>GitHub release tag + commit</strong> (e.g.&nbsp;<code>2026.10.09.1</code>, <code>e608d33</code>). That is enough for the manuscript and for collaborators.</p>
 <p><strong>After arXiv (or when you intentionally open the org repo):</strong> archive releases on Zenodo so journals can cite a <strong>DOI</strong>. Zenodo does not replace tagging; it snapshots each <strong>GitHub Release</strong> you already cut.</p>
 <section id="checklist-owner-do-not-skip" class="level3">
 <h3 class="anchored" data-anchor-id="checklist-owner-do-not-skip">Checklist (owner — do not skip)</h3>

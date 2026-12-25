@@ -484,7 +484,7 @@ window.Quarto = {
 </section>
 <section id="imports" class="level2">
 <h2 class="anchored" data-anchor-id="imports">Imports</h2>
-<div id="a232b8b2" class="cell" data-execution_count="2">
+<div id="12d4ab22" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
@@ -496,7 +496,7 @@ window.Quarto = {
 <section id="step-1-load-a-structure" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-load-a-structure">Step 1: Load a Structure</h2>
 <p>IRMOF-1 is a clean test case: two cage-size families in one cubic cell.</p>
-<div id="38b7b820" class="cell" data-execution_count="3">
+<div id="8729cdfc" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read(<span class="st">"IRMOF-1.cif"</span>)</span>
@@ -512,7 +512,7 @@ Cell: [25.83 25.83 25.83] Å</code></pre>
 <section id="step-2-compute-the-distance-grid" class="level2">
 <h2 class="anchored" data-anchor-id="step-2-compute-the-distance-grid">Step 2: Compute the Distance Grid</h2>
 <p>The dgrid is the foundation: a per-voxel radius of the largest probe sphere that fits. Every downstream feature is derived from it.</p>
-<div id="1e101c7e" class="cell" data-execution_count="4">
+<div id="8ffea8ba" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å — the canonical default for pocket typing</span></span>
@@ -533,7 +533,7 @@ Void max:   7.54 Å</code></pre>
 <section id="step-3-periodic-segmentation-single-call" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-periodic-segmentation-single-call">Step 3: Periodic Segmentation (Single Call)</h2>
 <p><code>do_periodic_segmentation_rust</code> gives you the maxima, regions, PBC grouping, and connections in one call.</p>
-<div id="20bcbe40" class="cell" data-execution_count="5">
+<div id="8f9d2ee0" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>dgrid_f32 <span class="op">=</span> dgrid.astype(np.float32)</span>
@@ -561,7 +561,7 @@ Unique regions:        27</code></pre>
 <section id="step-4-enrich-with-pocket-psds-run-once-reuse" class="level2">
 <h2 class="anchored" data-anchor-id="step-4-enrich-with-pocket-psds-run-once-reuse">Step 4: Enrich with Pocket PSDs (Run Once, Reuse)</h2>
 <p><code>enrich_segmentation_with_pocket_psds</code> runs a pocketwise probe-occupiable PSD (sampled with the Rust backend) and stashes the result on the segmentation dict under <code>pocket_psds</code>. The typing pass reads it back — so you only pay the sampling cost once per structure.</p>
-<div id="9c80c0e4" class="cell" data-execution_count="6">
+<div id="311bf471" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> mgr.enrich_segmentation_with_pocket_psds(seg, atoms)</span>
@@ -573,14 +573,14 @@ Unique regions:        27</code></pre>
 Creating region-wise PSD plots...
 Unique region labels found: [1 2 3 4 5 6 7 8]
 Found 8 unique regions/pockets
-Region 1: 1000 samples, mean pore size: 11.65 Å, std: 0.37 Å
-Region 2: 1000 samples, mean pore size: 14.11 Å, std: 1.05 Å
-Region 3: 1000 samples, mean pore size: 11.64 Å, std: 0.38 Å
-Region 4: 1000 samples, mean pore size: 11.23 Å, std: 0.22 Å
-Region 5: 1000 samples, mean pore size: 11.61 Å, std: 0.50 Å
-Region 6: 1000 samples, mean pore size: 14.08 Å, std: 1.08 Å
-Region 7: 1000 samples, mean pore size: 14.09 Å, std: 1.08 Å
-Region 8: 1000 samples, mean pore size: 14.89 Å, std: 0.94 Å
+Region 1: 1000 samples, mean pore size: 11.63 Å, std: 0.40 Å
+Region 2: 1000 samples, mean pore size: 14.10 Å, std: 1.08 Å
+Region 3: 1000 samples, mean pore size: 11.65 Å, std: 0.38 Å
+Region 4: 1000 samples, mean pore size: 11.24 Å, std: 0.19 Å
+Region 5: 1000 samples, mean pore size: 11.65 Å, std: 0.31 Å
+Region 6: 1000 samples, mean pore size: 14.12 Å, std: 1.01 Å
+Region 7: 1000 samples, mean pore size: 14.12 Å, std: 1.07 Å
+Region 8: 1000 samples, mean pore size: 14.82 Å, std: 1.07 Å
 pocket_psds cached: True
 probe radius used:  1.2 Å</code></pre>
 </div>
@@ -596,7 +596,7 @@ probe radius used:  1.2 Å</code></pre>
 <li><strong>Singleton merge</strong> (on by default) — 1-pocket bands whose <code>max_r</code> is within 0.40 Å of a neighbour are folded in (e.g.&nbsp;ZIF-8 corner vs centre cages, grid-offset artefacts).</li>
 </ol>
 <p>Each surviving band is one <strong>pocket type</strong>.</p>
-<div id="c152a659" class="cell" data-execution_count="7">
+<div id="36121c84" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>typed <span class="op">=</span> mgr.assign_pocket_types(seg, atoms, method<span class="op">=</span><span class="st">"env_cluster"</span>)</span>
@@ -612,7 +612,7 @@ probe radius used:  1.2 Å</code></pre>
 <p><code>PocketTypingResult</code> exposes everything you need as plain attributes.</p>
 <section id="type-counts-and-pocket-mapping" class="level3">
 <h3 class="anchored" data-anchor-id="type-counts-and-pocket-mapping">Type counts and pocket mapping</h3>
-<div id="317697a8" class="cell" data-execution_count="8">
+<div id="4696ce7d" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"n_types:   </span><span class="sc">{</span>typed<span class="sc">.</span>n_types<span class="sc">}</span><span class="ss">"</span>)</span>
@@ -641,7 +641,7 @@ rep_to_type (PBC-rep label → type id):
 <section id="per-type-summary" class="level3">
 <h3 class="anchored" data-anchor-id="per-type-summary">Per-type summary</h3>
 <p><code>type_summary</code> is a list of dicts, one per type, sorted by <code>type_id</code>. Each row aggregates the per-pocket stats of every pocket in that type.</p>
-<div id="7281bddf" class="cell" data-execution_count="9">
+<div id="26303cc2" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> typed.type_summary:</span>
@@ -655,8 +655,8 @@ rep_to_type (PBC-rep label → type id):
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>type 0: n=4, max_r ∈ [5.63, 5.85] Å, vol ∈ [1024, 1116] Å³, d1 ∈ [11.38, 11.62] Å, reps=[1, 3, 4, 5]
-type 1: n=4, max_r ∈ [7.18, 7.54] Å, vol ∈ [2300, 2494] Å³, d1 ∈ [14.38, 15.12] Å, reps=[2, 6, 7, 8]</code></pre>
+<pre><code>type 0: n=4, max_r ∈ [5.63, 5.85] Å, vol ∈ [1017, 1108] Å³, d1 ∈ [11.38, 11.62] Å, reps=[1, 3, 4, 5]
+type 1: n=4, max_r ∈ [7.18, 7.54] Å, vol ∈ [2281, 2479] Å³, d1 ∈ [14.38, 15.12] Å, reps=[2, 6, 7, 8]</code></pre>
 </div>
 </div>
 <p>For IRMOF-1 you should see <strong>2 types</strong> — one family of 4 small cages, one family of 4 large cages, each with tight <code>max_r</code> and <code>d1</code> ranges.</p>
@@ -664,7 +664,7 @@ type 1: n=4, max_r ∈ [7.18, 7.54] Å, vol ∈ [2300, 2494] Å³, d1 ∈ [14.38
 <section id="typed-region-grid-for-visualization" class="level3">
 <h3 class="anchored" data-anchor-id="typed-region-grid-for-visualization">Typed region grid (for visualization)</h3>
 <p><code>typed.regions_cluster</code> is a 3-D label array with one entry per voxel, values = type id. Pass it to <code>show_mof_plotly</code> (or <code>plot_surface_dgrid</code> directly) to colour the pore surface by type.</p>
-<div id="f89b834e" class="cell" data-execution_count="10">
+<div id="7d6b5f72" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"regions_cluster shape:"</span>, typed.regions_cluster.shape)</span>
@@ -680,7 +680,7 @@ unique type labels:   [np.int64(0), np.int64(1), np.int64(2)]</code></pre>
 <section id="step-7-visualize" class="level2">
 <h2 class="anchored" data-anchor-id="step-7-visualize">Step 7: Visualize</h2>
 <p>The simplest path is <code>show_mof_plotly</code>, which automatically renders the typed region surface when you pass <code>typed_result=</code>.</p>
-<div id="007fe5b3" class="cell" data-execution_count="11">
+<div id="fc1dacfd" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig <span class="op">=</span> mgr.show_mof_plotly(seg, atoms, typed_result<span class="op">=</span>typed, stylize<span class="op">=</span><span class="va">True</span>)</span>
@@ -689,7 +689,7 @@ unique type labels:   [np.int64(0), np.int64(1), np.int64(2)]</code></pre>
 <div class="cell-output cell-output-stdout">
 <pre><code>No node props provided, using default set: [position, scaled_position, element and atomic_number]
 No edge properties provided. Use the default set: [bond_order, bond_type]
-[TIMING batched_mesh_for_atoms] 472 atoms, 1024 bonds | spheres: 0.00s, cylinders: 0.00s, concat: 0.00s | total faces: 212480</code></pre>
+[TIMING batched_mesh_for_atoms] 472 atoms, 1024 bonds | spheres: 0.00s, cylinders: 0.01s, concat: 0.02s | total faces: 212480</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>No node props provided, using default set: [position, scaled_position, element and atomic_number]
@@ -785,7 +785,7 @@ P_\ell = \sum_{m=-\ell}^{\ell} \left| \sum_k Y_{\ell m}(\hat{u}_k) \right|^2 , \
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Pocket types are calibrated with Bondi radii on a 0.5 Å grid. By default the peak probe radius used for typing comes from a separate Bondi-radii grid, so changing the VDW table for the analysis does not change type counts. Passing your own radii as <code>typing_radii</code> can split or merge types in some structures (for example the micropores of NU-1000). Check the type count and <code>typed.rep_to_type</code> after changing radii or spacing.</p>
+<p>By default pocket typing uses Bondi radii with CRC fallback on a 0.5 Å grid. By default the peak probe radius used for typing comes from a separate distance grid, so changing the VDW table for the analysis does not change type counts. Passing your own radii as <code>typing_radii</code> can split or merge types in some structures (for example the micropores of NU-1000). Check the type count and <code>typed.rep_to_type</code> after changing radii or spacing.</p>
 </div>
 </div>
 </section>
@@ -829,7 +829,7 @@ P_\ell = \sum_{m=-\ell}^{\ell} \left| \sum_k Y_{\ell m}(\hat{u}_k) \right|^2 , \
 <tr class="odd">
 <td><code>typing_radii</code></td>
 <td><code>'bondi_crc_fallback'</code></td>
-<td>VDW table for <code>max_r</code> typing; <code>'segmentation'</code> reuses the analysis <code>dgrid</code>; or a per-atom radii array.</td>
+<td>VDW table for <code>max_r</code> typing. Also accepts <code>'bondi'</code>, <code>'crc'</code>, <code>'alvarez'</code>, <code>'segmentation'</code> to reuse the analysis grid, or a per-atom array.</td>
 </tr>
 <tr class="even">
 <td><code>probe_radius_psd</code></td>
@@ -843,7 +843,7 @@ P_\ell = \sum_{m=-\ell}^{\ell} \left| \sum_k Y_{\ell m}(\hat{u}_k) \right|^2 , \
 <section id="tips" class="level2">
 <h2 class="anchored" data-anchor-id="tips">Tips</h2>
 <ul>
-<li><strong>Trust the defaults.</strong> The defaults are calibrated for the canonical workflow (<code>spacing=0.5</code> Å, Bondi/CRC VDW, 0.15 Å band gap) and validated against NU-1000, ZIF-20, UiO-66, IRMOF-1, and Cu-BTC.</li>
+<li><strong>Trust the defaults.</strong> The default workflow uses <code>spacing=0.5</code> Å, Bondi radii with CRC fallback, and a 0.15 Å band gap.</li>
 <li><strong>Always run <code>enrich_segmentation_with_pocket_psds</code> first.</strong> The pocket PSD is sampled in Rust and reused by both the typing and any downstream RAG feature code — running it once keeps the pipeline fast.</li>
 <li><strong>Inspect <code>typed.rep_to_type</code> first</strong> if results look wrong. If a known single cage has been split into two <code>type_id</code>s, the bands are too aggressive; if two chemically different cages are merged, the fingerprint merge is too lenient.</li>
 <li><strong>After changing radii</strong>, re-check the type count and <code>typed.rep_to_type</code>: type counts are calibrated to the Bondi, 0.5 Å regime (see the caution above).</li>

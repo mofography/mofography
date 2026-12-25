@@ -360,7 +360,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
   <li><a href="#why-vdw-radii-matter" id="toc-why-vdw-radii-matter" class="nav-link" data-scroll-target="#why-vdw-radii-matter">Why VDW radii matter</a></li>
   <li><a href="#the-three-vdw-tables" id="toc-the-three-vdw-tables" class="nav-link" data-scroll-target="#the-three-vdw-tables">The three VDW tables</a></li>
-  <li><a href="#imports" id="toc-imports" class="nav-link" data-scroll-target="#imports">Imports</a></li>
   <li><a href="#step-1-per-element-radii-table" id="toc-step-1-per-element-radii-table" class="nav-link" data-scroll-target="#step-1-per-element-radii-table">Step 1: Per-element radii table</a></li>
   <li><a href="#step-2-the-vdw_radii_set-audit-trail-parameter" id="toc-step-2-the-vdw_radii_set-audit-trail-parameter" class="nav-link" data-scroll-target="#step-2-the-vdw_radii_set-audit-trail-parameter">Step 2: The <code>vdw_radii_set</code> audit-trail parameter</a></li>
   <li><a href="#step-3-load-irmof-1-and-pick-a-grid-spacing" id="toc-step-3-load-irmof-1-and-pick-a-grid-spacing" class="nav-link" data-scroll-target="#step-3-load-irmof-1-and-pick-a-grid-spacing">Step 3: Load IRMOF-1 and pick a grid spacing</a></li>
@@ -375,10 +374,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </ul></li>
   <li><a href="#step-7-the-audit-trail" id="toc-step-7-the-audit-trail" class="nav-link" data-scroll-target="#step-7-the-audit-trail">Step 7: The audit trail</a></li>
   <li><a href="#step-8-visualising-the-effect" id="toc-step-8-visualising-the-effect" class="nav-link" data-scroll-target="#step-8-visualising-the-effect">Step 8: Visualising the effect</a></li>
-  <li><a href="#which-table-to-use" id="toc-which-table-to-use" class="nav-link" data-scroll-target="#which-table-to-use">Which table to use</a></li>
   <li><a href="#parameter-reference" id="toc-parameter-reference" class="nav-link" data-scroll-target="#parameter-reference">Parameter reference</a></li>
-  <li><a href="#tips" id="toc-tips" class="nav-link" data-scroll-target="#tips">Tips</a></li>
-  <li><a href="#troubleshooting" id="toc-troubleshooting" class="nav-link" data-scroll-target="#troubleshooting">Troubleshooting</a></li>
+  <li><a href="#reproducing-a-different-set" id="toc-reproducing-a-different-set" class="nav-link" data-scroll-target="#reproducing-a-different-set">Reproducing a different set</a></li>
   <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next steps</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/mofography/mofography/edit/main/vdw_radii.qmd" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/mofography/mofography/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
@@ -422,11 +419,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Runs a full periodic segmentation of <strong>IRMOF-1</strong> with each table and compares maxima count, pocket sizes, and the Pore Limiting Diameter (PLD).</li>
 <li>Explains the <strong>audit trail</strong> that <code>do_periodic_segmentation_rust</code> records in <code>seg['input_params']</code>.</li>
 </ol>
-<p><strong>Bottom line:</strong> Bondi/CRC is the recommended default. Switching to a different table is a deliberate modelling choice — record the choice in <code>vdw_radii_set=</code> so it lives on the segmentation result for the next person to read.</p>
+<p>Bondi radii with CRC fallback are the package default. Pass a different per-atom array to the distance-grid builder and record the selection with <code>vdw_radii_set=</code> during segmentation.</p>
 </section>
 <section id="why-vdw-radii-matter" class="level2">
 <h2 class="anchored" data-anchor-id="why-vdw-radii-matter">Why VDW radii matter</h2>
-<p>The distance grid answers the question <em>“what is the radius of the largest sphere that fits here, minus a probe?”</em> — but <em>which</em> largest sphere? The answer depends on how big you say each atom is.</p>
+<p>The distance grid answers the question <em>“what is the radius of the largest sphere that fits here?”</em> — but <em>which</em> largest sphere? The answer depends on how big you say each atom is.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Conceptual: dgrid[x,y,z] = min_i( dist(x,y,z, atom_i) - vdw_radii[i] )</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Two MOFs with identical geometry but different VDW assignments can have very different accessible volumes:</p>
 <ul>
@@ -484,125 +481,114 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-three-vdw-tables" class="level2">
 <h2 class="anchored" data-anchor-id="the-three-vdw-tables">The three VDW tables</h2>
-<p><code>mofography.vdw_radii</code> ships with two tables out of the box and supports a third as a custom array:</p>
+<p>The bundled values come from the three mendeleev database columns below. Bondi and Alvarez use CRC for elements missing from their own column. A request for an element without an available radius raises a <code>ValueError</code> naming it.</p>
 <table class="caption-top table">
-<colgroup>
-<col style="width: 12%">
-<col style="width: 33%">
-<col style="width: 14%">
-<col style="width: 17%">
-<col style="width: 21%">
-</colgroup>
 <thead>
 <tr class="header">
-<th>Table</th>
-<th><code>radii_set</code> token</th>
-<th>Origin</th>
-<th>Coverage</th>
-<th>Philosophy</th>
+<th>Set</th>
+<th>mendeleev column</th>
+<th style="text-align: right;">Raw entries</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><strong>Bondi / CRC</strong></td>
-<td><code>"bondi"</code> (alias <code>"bondi_crc_fallback"</code>)</td>
-<td>Bondi (1964), CRC Handbook, with Mendeleev fill</td>
-<td>All 118 elements</td>
-<td>Conservative, sparse, the <em>de facto</em> MOF default</td>
+<td><code>"bondi"</code> (also <code>"bondi_crc_fallback"</code>)</td>
+<td><code>vdw_radius_bondi</code></td>
+<td style="text-align: right;">28</td>
 </tr>
 <tr class="even">
-<td><strong>CRC / Mendeleev</strong></td>
-<td><code>"crc"</code> (alias <code>"mendeleev"</code>)</td>
-<td>Mendeleev <code>vdw_radius</code> column</td>
-<td>All 118 elements</td>
-<td>Larger values for transition metals</td>
+<td><code>"crc"</code> (also <code>"mendeleev"</code>)</td>
+<td><code>vdw_radius</code></td>
+<td style="text-align: right;">103</td>
 </tr>
 <tr class="odd">
-<td><strong>Alvarez (2013)</strong></td>
-<td><code>"alvarez"</code> (custom array)</td>
-<td>Alvarez, “A cartography of the van der Waals territories”, <em>Dalton Trans.</em> 2013</td>
-<td>Most elements</td>
-<td>Larger values for metals; explicitly modern</td>
+<td><code>"alvarez"</code></td>
+<td><code>vdw_radius_alvarez</code></td>
+<td style="text-align: right;">94</td>
 </tr>
 </tbody>
 </table>
-<blockquote class="blockquote">
-<p><strong>Why three tables?</strong> Bondi is 60 years old and was calibrated on a small set of organic molecules. CRC/Mendeleev is a database consolidation that pulls many more measurements. Alvarez is the most recent systematic derivation, with explicit attention to coordination environment. For MOFs — which mix light organics with transition metals — the differences are non-trivial, especially for the metals.</p>
-</blockquote>
-</section>
-<section id="imports" class="level2">
-<h2 class="anchored" data-anchor-id="imports">Imports</h2>
-<div id="f15e088e" class="cell" data-execution_count="2">
+<div id="547d9a67" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mofography.vdw_radii <span class="im">import</span> (</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    default_vdw_radii_angstrom,    <span class="co"># Bondi / CRC</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    mendeleev_vdw_radii_angstrom,  <span class="co"># CRC / Mendeleev</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    typing_vdw_radii_angstrom,     <span class="co"># Bondi/CRC + Mendeleev fill for NaN entries</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ase.io <span class="im">import</span> read</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mofography.vdw_radii <span class="im">import</span> vdw_radii_angstrom</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ase <span class="im">import</span> Atoms</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ase.io <span class="im">import</span> read</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
 <section id="step-1-per-element-radii-table" class="level2">
 <h2 class="anchored" data-anchor-id="step-1-per-element-radii-table">Step 1: Per-element radii table</h2>
-<p>The most direct way to feel the difference is to look at common MOF elements. We build a one-atom-per-symbol <code>Atoms</code> object so we can pull each table’s value for the same element in a single call.</p>
-<div id="e575fe01" class="cell" data-execution_count="3">
+<p>The sample includes three linker elements and four metals that use CRC fallback under Bondi.</p>
+<div id="7ae0bd53" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ase <span class="im">import</span> Atoms</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One atom of each element of interest</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>PROBE <span class="op">=</span> Atoms(</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    symbols<span class="op">=</span>[<span class="st">"H"</span>, <span class="st">"C"</span>, <span class="st">"N"</span>, <span class="st">"O"</span>, <span class="st">"Zn"</span>, <span class="st">"Cu"</span>, <span class="st">"Zr"</span>],</span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    positions<span class="op">=</span>[(i <span class="op">*</span> <span class="fl">3.0</span>, <span class="dv">0</span>, <span class="dv">0</span>) <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">7</span>)],</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    cell<span class="op">=</span>[<span class="dv">30</span>, <span class="dv">5</span>, <span class="dv">5</span>],</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    pbc<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>bondi <span class="op">=</span> default_vdw_radii_angstrom(PROBE)</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>mend <span class="op">=</span> mendeleev_vdw_radii_angstrom(PROBE)</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Alvarez (2013) — picometers, vendored here for self-containment</span></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>ALVAREZ_PM <span class="op">=</span> {</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"H"</span>: <span class="fl">120.0</span>, <span class="st">"C"</span>: <span class="fl">177.0</span>, <span class="st">"N"</span>: <span class="fl">166.0</span>, <span class="st">"O"</span>: <span class="fl">150.0</span>, <span class="st">"F"</span>: <span class="fl">146.0</span>,</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Cu"</span>: <span class="fl">238.0</span>, <span class="st">"Zn"</span>: <span class="fl">239.0</span>, <span class="st">"Zr"</span>: <span class="fl">252.0</span>,</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>alvarez <span class="op">=</span> np.array([ALVAREZ_PM.get(s, <span class="fl">170.0</span>) <span class="cf">for</span> s <span class="kw">in</span> PROBE.get_chemical_symbols()]) <span class="op">/</span> <span class="fl">100.0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<p>Now lay them out side by side:</p>
-<div id="84eb8da7" class="cell" data-execution_count="4">
-<details class="code-fold">
-<summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Element'</span><span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Bondi/CRC (Å)'</span><span class="sc">:&gt;14}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'CRC/Mendeleev (Å)'</span><span class="sc">:&gt;19}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Alvarez (Å)'</span><span class="sc">:&gt;13}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Δ(A-B)'</span><span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'Δ(C-B)'</span><span class="sc">:&gt;8}</span><span class="ss">"</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">76</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, sym <span class="kw">in</span> <span class="bu">enumerate</span>(PROBE.get_chemical_symbols()):</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    a, b, c <span class="op">=</span> bondi[i], mend[i], alvarez[i]</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>sym<span class="sc">:&gt;8}</span><span class="ss"> </span><span class="sc">{</span>a<span class="sc">:&gt;14.2f}</span><span class="ss"> </span><span class="sc">{</span>b<span class="sc">:&gt;19.2f}</span><span class="ss"> </span><span class="sc">{</span>c<span class="sc">:&gt;13.2f}</span><span class="ss"> </span><span class="sc">{</span>b<span class="op">-</span>a<span class="sc">:&gt;+8.2f}</span><span class="ss"> </span><span class="sc">{</span>c<span class="op">-</span>a<span class="sc">:&gt;+8.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>probe <span class="op">=</span> Atoms([<span class="st">"H"</span>, <span class="st">"C"</span>, <span class="st">"O"</span>, <span class="st">"Cu"</span>, <span class="st">"Zn"</span>, <span class="st">"Zr"</span>, <span class="st">"Cd"</span>])</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> table <span class="kw">in</span> (<span class="st">"bondi"</span>, <span class="st">"crc"</span>, <span class="st">"alvarez"</span>):</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(table, vdw_radii_angstrom(probe, table))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code> Element  Bondi/CRC (Å)   CRC/Mendeleev (Å)   Alvarez (Å)   Δ(A-B)   Δ(C-B)
-----------------------------------------------------------------------------
-       H           1.20                1.10          1.20    -0.10    +0.00
-       C           1.70                1.70          1.77    +0.00    +0.07
-       N           1.55                1.55          1.66    +0.00    +0.11
-       O           1.52                1.52          1.50    +0.00    -0.02
-      Zn           1.73                2.01          2.39    +0.28    +0.66
-      Cu           1.70                1.96          2.38    +0.26    +0.68
-      Zr           2.12                2.23          2.52    +0.11    +0.40</code></pre>
+<pre><code>bondi [1.2  1.7  1.52 1.96 2.01 2.23 2.18]
+crc [1.1  1.7  1.52 1.96 2.01 2.23 2.18]
+alvarez [1.2  1.77 1.5  2.38 2.39 2.52 2.49]</code></pre>
 </div>
 </div>
-<p><strong>Take-aways for the common MOF elements:</strong></p>
-<ul>
-<li><strong>H, N, O</strong> — close to identical across the three tables (≤ 0.1 Å spread).</li>
-<li><strong>C</strong> — Bondi and CRC agree at 1.70 Å; Alvarez is 1.77 Å (+0.07 Å, slightly larger).</li>
-<li><strong>Zn</strong> — biggest spread: Bondi 1.73 Å, CRC 2.01 Å (+0.28), Alvarez 2.39 Å (+0.66). This is the element where your table choice matters most.</li>
-<li><strong>Cu, Zr</strong> — same pattern as Zn: Bondi smaller, CRC larger, Alvarez largest.</li>
-</ul>
-<p>The metal spread is the <em>practical</em> reason the table matters: a Zn- or Cu-paddlewheel node’s environment looks very different under Bondi versus Alvarez. A Bondi-radii dgrid over-counts the void around a Zn₄O node, while Alvarez under-counts it (or matches experiment better, depending on whose measurement you trust).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Element</th>
+<th style="text-align: right;">Bondi with CRC fallback (Å)</th>
+<th style="text-align: right;">CRC (Å)</th>
+<th style="text-align: right;">Alvarez (Å)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>H</td>
+<td style="text-align: right;">1.20 (Bondi)</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">1.20</td>
+</tr>
+<tr class="even">
+<td>C</td>
+<td style="text-align: right;">1.70 (Bondi)</td>
+<td style="text-align: right;">1.70</td>
+<td style="text-align: right;">1.77</td>
+</tr>
+<tr class="odd">
+<td>O</td>
+<td style="text-align: right;">1.52 (Bondi)</td>
+<td style="text-align: right;">1.52</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr class="even">
+<td>Cu</td>
+<td style="text-align: right;">1.96 (CRC)</td>
+<td style="text-align: right;">1.96</td>
+<td style="text-align: right;">2.38</td>
+</tr>
+<tr class="odd">
+<td>Zn</td>
+<td style="text-align: right;">2.01 (CRC)</td>
+<td style="text-align: right;">2.01</td>
+<td style="text-align: right;">2.39</td>
+</tr>
+<tr class="even">
+<td>Zr</td>
+<td style="text-align: right;">2.23 (CRC)</td>
+<td style="text-align: right;">2.23</td>
+<td style="text-align: right;">2.52</td>
+</tr>
+<tr class="odd">
+<td>Cd</td>
+<td style="text-align: right;">2.18 (CRC)</td>
+<td style="text-align: right;">2.18</td>
+<td style="text-align: right;">2.49</td>
+</tr>
+</tbody>
+</table>
 </section>
 <section id="step-2-the-vdw_radii_set-audit-trail-parameter" class="level2">
 <h2 class="anchored" data-anchor-id="step-2-the-vdw_radii_set-audit-trail-parameter">Step 2: The <code>vdw_radii_set</code> audit-trail parameter</h2>
@@ -623,7 +609,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td><code>vdw_radii_set</code></td>
-<td><code>"bondi_crc_fallback"</code></td>
+<td><code>None</code> (recorded as <code>"not_recorded"</code>)</td>
 <td>A short tag (<code>"bondi"</code>, <code>"crc"</code>, <code>"mendeleev"</code>, <code>"alvarez"</code>, <code>"array"</code>, …) describing the table</td>
 </tr>
 <tr class="even">
@@ -634,21 +620,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>The recorded value lands in <code>seg['input_params']</code> under the same key, together with a per-symbol radii map:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>seg[<span class="st">'input_params'</span>][<span class="st">'vdw_radii_set'</span>]         <span class="co"># → "bondi_crc_fallback" | "crc" | "alvarez" | ...</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>seg[<span class="st">'input_params'</span>][<span class="st">'vdw_radii_by_symbol'</span>]   <span class="co"># → {"Zn": 1.73, "O": 1.52, ...}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>seg[<span class="st">'input_params'</span>][<span class="st">'vdw_radii_set'</span>]         <span class="co"># → "bondi_crc_fallback" | "mendeleev" | "alvarez" | ...</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>seg[<span class="st">'input_params'</span>][<span class="st">'vdw_radii_by_symbol'</span>]   <span class="co"># → {"Zn": 2.01, "O": 1.52, ...}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is the only place the table choice is recorded — the segmentation result itself is otherwise agnostic to <em>which</em> table built the dgrid.</p>
 </section>
 <section id="step-3-load-irmof-1-and-pick-a-grid-spacing" class="level2">
 <h2 class="anchored" data-anchor-id="step-3-load-irmof-1-and-pick-a-grid-spacing">Step 3: Load IRMOF-1 and pick a grid spacing</h2>
-<p>We use IRMOF-1 because it is well-characterised (two cage families, simple cubic) and contains the four elements where the tables disagree most: C, H, O, Zn.</p>
-<div id="cb1e945b" class="cell" data-execution_count="5">
+<p>We use IRMOF-1 because it is well-characterised (two cage families, simple cubic) and contains C, H, O and Zn.</p>
+<div id="5fe72bfd" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read(<span class="st">"IRMOF-1.cif"</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Atoms: </span><span class="sc">{</span><span class="bu">len</span>(atoms)<span class="sc">}</span><span class="ss">  (</span><span class="sc">{</span>atoms<span class="sc">.</span>get_chemical_formula()<span class="sc">}</span><span class="ss">)"</span>)</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Cell:  </span><span class="sc">{</span>atoms<span class="sc">.</span>cell<span class="sc">.</span>cellpar()[:<span class="dv">3</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="ss"> Å (cubic)"</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å — the canonical default</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read(<span class="st">"IRMOF-1.cif"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Atoms: </span><span class="sc">{</span><span class="bu">len</span>(atoms)<span class="sc">}</span><span class="ss">  (</span><span class="sc">{</span>atoms<span class="sc">.</span>get_chemical_formula()<span class="sc">}</span><span class="ss">)"</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Cell:  </span><span class="sc">{</span>atoms<span class="sc">.</span>cell<span class="sc">.</span>cellpar()[:<span class="dv">3</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">2</span>)<span class="sc">}</span><span class="ss"> Å (cubic)"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å — the canonical default</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Atoms: 424  (C192H96O104Zn32)
@@ -658,65 +644,62 @@ Cell:  [25.83 25.83 25.83] Å (cubic)</code></pre>
 </section>
 <section id="step-4-build-a-distance-grid-for-each-table" class="level2">
 <h2 class="anchored" data-anchor-id="step-4-build-a-distance-grid-for-each-table">Step 4: Build a distance grid for each table</h2>
-<p>For each table, we build a <em>separate</em> dgrid using <code>dgrid_from_atoms_rust(atoms, spacing=spacing, radii=...)</code>. The default dgrid (no <code>radii</code> argument) uses <code>default_vdw_radii_angstrom</code>, i.e.&nbsp;Bondi/CRC.</p>
-<div id="ab23ee65" class="cell" data-execution_count="6">
+<p>For each table, we build a <em>separate</em> dgrid using <code>dgrid_from_atoms_rust(atoms, spacing=spacing, radii=...)</code>. The default dgrid (no <code>radii</code> argument) uses <code>default_vdw_radii_angstrom</code>, which resolves Bondi with CRC fallback.</p>
+<div id="183685fb" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bondi/CRC: dgrid_from_atoms_rust uses this by default</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>dgrid_bondi <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># CRC / Mendeleev: pass the explicit radii array</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>radii_crc <span class="op">=</span> mendeleev_vdw_radii_angstrom(atoms)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>dgrid_crc <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing, radii<span class="op">=</span>radii_crc)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Alvarez: same pattern, custom array</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>radii_alvarez <span class="op">=</span> np.array([ALVAREZ_PM.get(s, <span class="fl">170.0</span>) <span class="cf">for</span> s <span class="kw">in</span> atoms.get_chemical_symbols()]) <span class="op">/</span> <span class="fl">100.0</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>dgrid_alvarez <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing, radii<span class="op">=</span>radii_alvarez)</span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"bondi    dgrid: shape=</span><span class="sc">{</span>dgrid_bondi<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_bondi<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_bondi <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"crc      dgrid: shape=</span><span class="sc">{</span>dgrid_crc<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_crc<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_crc <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"alvarez  dgrid: shape=</span><span class="sc">{</span>dgrid_alvarez<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_alvarez<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_alvarez <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bondi with CRC fallback</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>dgrid_bondi <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co"># CRC / Mendeleev: pass the explicit radii array</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>radii_crc <span class="op">=</span> vdw_radii_angstrom(atoms, <span class="st">"crc"</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>dgrid_crc <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing, radii<span class="op">=</span>radii_crc)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Alvarez with CRC fallback</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>radii_alvarez <span class="op">=</span> vdw_radii_angstrom(atoms, <span class="st">"alvarez"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>dgrid_alvarez <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing, radii<span class="op">=</span>radii_alvarez)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"bondi    dgrid: shape=</span><span class="sc">{</span>dgrid_bondi<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_bondi<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_bondi <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"crc      dgrid: shape=</span><span class="sc">{</span>dgrid_crc<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_crc<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_crc <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"alvarez  dgrid: shape=</span><span class="sc">{</span>dgrid_alvarez<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, void max=</span><span class="sc">{</span>dgrid_alvarez<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss"> Å, "</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"void voxels (d&gt;1): </span><span class="sc">{</span>(dgrid_alvarez <span class="op">&gt;</span> <span class="fl">1.0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:,}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>bondi    dgrid: shape=(52, 52, 52), void max=7.54 Å, void voxels (d&gt;1): 83,608
+<pre><code>bondi    dgrid: shape=(52, 52, 52), void max=7.54 Å, void voxels (d&gt;1): 83,416
 crc      dgrid: shape=(52, 52, 52), void max=7.54 Å, void voxels (d&gt;1): 84,136
 alvarez  dgrid: shape=(52, 52, 52), void max=7.47 Å, void voxels (d&gt;1): 81,440</code></pre>
 </div>
 </div>
-<p>You should see:</p>
-<ul>
-<li>The void-max is <strong>slightly smaller for Alvarez</strong> than for Bondi (because the larger Zn and C radii push the dgrid down).</li>
-<li>The void-voxel count is roughly constant — the topology of IRMOF-1 is robust, but the per-voxel probe radius drops.</li>
-</ul>
+<p>All three distance grids have shape <code>(52, 52, 52)</code>. Bondi and CRC peak at 7.538 Å, and Alvarez peaks at 7.468 Å. The grids have 83,416, 84,136 and 81,440 voxels with more than 1 Å clearance, respectively.</p>
 </section>
 <section id="step-5-run-periodic-segmentation-with-each-dgrid" class="level2">
 <h2 class="anchored" data-anchor-id="step-5-run-periodic-segmentation-with-each-dgrid">Step 5: Run periodic segmentation with each dgrid</h2>
 <p>For each dgrid, we call <code>do_periodic_segmentation_rust</code> and <strong>record</strong> the table choice via <code>vdw_radii_set=</code>. The function uses the dgrid as-is; the recording is what makes the segmentation reproducible.</p>
-<div id="3647c5a6" class="cell" data-execution_count="7">
+<div id="fd5c1b94" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_seg(dgrid, atoms, <span class="op">*</span>, vdw_set, radii_for_audit<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    dgrid_f32 <span class="op">=</span> dgrid.astype(np.float32)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mgr.do_periodic_segmentation_rust(</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        dgrid_f32, atoms,</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        mask_thickness<span class="op">=</span><span class="fl">0.05</span>,</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        h<span class="op">=</span><span class="fl">0.2</span>,</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        min_distance<span class="op">=</span><span class="fl">1.5</span>,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        threshold_abs<span class="op">=</span><span class="fl">1.5</span>,</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>        spacing<span class="op">=</span>spacing,</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        compute_connections<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        watershed_backend<span class="op">=</span><span class="st">"rust_det"</span>,</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        disable_tqdm<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        vdw_radii_set<span class="op">=</span>vdw_set,</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        vdw_radii_angstrom<span class="op">=</span>radii_for_audit,</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>seg_bondi <span class="op">=</span> run_seg(dgrid_bondi, atoms, vdw_set<span class="op">=</span><span class="st">"bondi"</span>)</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>seg_crc <span class="op">=</span> run_seg(dgrid_crc, atoms, vdw_set<span class="op">=</span><span class="st">"crc"</span>, radii_for_audit<span class="op">=</span>radii_crc)</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>seg_alvarez <span class="op">=</span> run_seg(dgrid_alvarez, atoms, vdw_set<span class="op">=</span><span class="st">"alvarez"</span>, radii_for_audit<span class="op">=</span>radii_alvarez)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_seg(dgrid, atoms, <span class="op">*</span>, vdw_set, radii_for_audit<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    dgrid_f32 <span class="op">=</span> dgrid.astype(np.float32)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mgr.do_periodic_segmentation_rust(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        dgrid_f32, atoms,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        mask_thickness<span class="op">=</span><span class="fl">0.05</span>,</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        h<span class="op">=</span><span class="fl">0.2</span>,</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        min_distance<span class="op">=</span><span class="fl">1.5</span>,</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        threshold_abs<span class="op">=</span><span class="fl">1.5</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        spacing<span class="op">=</span>spacing,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        compute_connections<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        return_dgrid<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        watershed_backend<span class="op">=</span><span class="st">"rust_det"</span>,</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        disable_tqdm<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        vdw_radii_set<span class="op">=</span>vdw_set,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>        vdw_radii_angstrom<span class="op">=</span>radii_for_audit,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>seg_bondi <span class="op">=</span> run_seg(dgrid_bondi, atoms, vdw_set<span class="op">=</span><span class="st">"bondi"</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>seg_crc <span class="op">=</span> run_seg(dgrid_crc, atoms, vdw_set<span class="op">=</span><span class="st">"crc"</span>, radii_for_audit<span class="op">=</span>radii_crc)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>seg_alvarez <span class="op">=</span> run_seg(dgrid_alvarez, atoms, vdw_set<span class="op">=</span><span class="st">"alvarez"</span>, radii_for_audit<span class="op">=</span>radii_alvarez)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -725,13 +708,13 @@ alvarez  dgrid: shape=(52, 52, 52), void max=7.47 Å, void voxels (d&gt;1): 81,4
 <section id="maxima-count-pore-count" class="level3">
 <h3 class="anchored" data-anchor-id="maxima-count-pore-count">Maxima count (pore count)</h3>
 <p>The first sanity check — the topology of IRMOF-1 (cubic, with 8 cages per unit cell) should be preserved across all three tables.</p>
-<div id="3d606072" class="cell" data-execution_count="8">
+<div id="ebaf41b1" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'maxima_pbc'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'all_maxima'</span><span class="sc">:&gt;12}</span><span class="ss">"</span>)</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">36</span>)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(seg[<span class="st">'maxima_pbc'</span>])<span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(seg[<span class="st">'all_maxima'</span>])<span class="sc">:&gt;12}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'maxima_pbc'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'all_maxima'</span><span class="sc">:&gt;12}</span><span class="ss">"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">36</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(seg[<span class="st">'maxima_pbc'</span>])<span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="bu">len</span>(seg[<span class="st">'all_maxima'</span>])<span class="sc">:&gt;12}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Table        maxima_pbc   all_maxima
@@ -746,20 +729,20 @@ alvarez               8          125</code></pre>
 <section id="pocket-size-distribution" class="level3">
 <h3 class="anchored" data-anchor-id="pocket-size-distribution">Pocket size distribution</h3>
 <p>The peak probe radius at each maximum is the most direct measure of “how big is this pocket” — it is the dgrid value at the maximum voxel. Tighter VDW radii → smaller peak radius.</p>
-<div id="de4bff09" class="cell" data-execution_count="9">
+<div id="25d83b00" class="cell" data-execution_count="7">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'min peak r (Å)'</span><span class="sc">:&gt;16}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'mean peak r (Å)'</span><span class="sc">:&gt;18}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'max peak r (Å)'</span><span class="sc">:&gt;16}</span><span class="ss">"</span>)</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">64</span>)</span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid, seg <span class="kw">in</span> [</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"bondi"</span>, dgrid_bondi, seg_bondi),</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"crc"</span>, dgrid_crc, seg_crc),</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"alvarez"</span>, dgrid_alvarez, seg_alvarez),</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>]:</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># maxima_pbc are (N, 3) integer voxel indices into the dgrid</span></span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> seg[<span class="st">"maxima_pbc"</span>]</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    peaks <span class="op">=</span> dgrid[m[:, <span class="dv">0</span>], m[:, <span class="dv">1</span>], m[:, <span class="dv">2</span>]]</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:&gt;16.3f}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span>mean()<span class="sc">:&gt;18.3f}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:&gt;16.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'min peak r (Å)'</span><span class="sc">:&gt;16}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'mean peak r (Å)'</span><span class="sc">:&gt;18}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'max peak r (Å)'</span><span class="sc">:&gt;16}</span><span class="ss">"</span>)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">64</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid, seg <span class="kw">in</span> [</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"bondi"</span>, dgrid_bondi, seg_bondi),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"crc"</span>, dgrid_crc, seg_crc),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    (<span class="st">"alvarez"</span>, dgrid_alvarez, seg_alvarez),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>]:</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># maxima_pbc are (N, 3) integer voxel indices into the dgrid</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    m <span class="op">=</span> seg[<span class="st">"maxima_pbc"</span>]</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    peaks <span class="op">=</span> dgrid[m[:, <span class="dv">0</span>], m[:, <span class="dv">1</span>], m[:, <span class="dv">2</span>]]</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:&gt;16.3f}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span>mean()<span class="sc">:&gt;18.3f}</span><span class="ss"> </span><span class="sc">{</span>peaks<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:&gt;16.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Table        min peak r (Å)    mean peak r (Å)   max peak r (Å)
@@ -769,86 +752,70 @@ crc                   5.384              6.407            7.538
 alvarez               5.284              6.322            7.468</code></pre>
 </div>
 </div>
-<p>For IRMOF-1, <strong>Alvarez gives the smallest peak radii</strong> (largest metals → tightest dgrid). Bondi and CRC land close to each other, with CRC slightly <em>larger</em> because its bigger Zn radius pushes the maxima toward the cage centers. The Bondi-to-Alvarez spread is on the order of 0.1 Å — <em>exactly</em> the regime where it changes whether a small probe (N₂, CO₂) can fit through a window.</p>
+<p>The mean peak radius varies from 6.322 Å with Alvarez to 6.407 Å with CRC.</p>
 </section>
 <section id="pore-limiting-diameter-pld" class="level3">
 <h3 class="anchored" data-anchor-id="pore-limiting-diameter-pld">Pore Limiting Diameter (PLD)</h3>
-<p>PLD = 2 × the smallest window radius. It is the <em>hard upper bound</em> on the size of a spherical molecule that can diffuse through the material.</p>
-<div id="ff660695" class="cell" data-execution_count="10">
+<p>PLD is the largest probe diameter that can percolate. Use the winding calculation to identify the limiting window along a percolating path.</p>
+<div id="8be2bcf0" class="cell" data-execution_count="8">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> compute_pld(seg):</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Smallest window diameter in the unit cell."""</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> seg[<span class="st">"connections"</span>]:</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    unique <span class="op">=</span> <span class="bu">set</span>(seg[<span class="st">"unique_regions"</span>])</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    diams <span class="op">=</span> []</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> c <span class="kw">in</span> seg[<span class="st">"connections"</span>]:</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>        <span class="co"># c[0] = (region_a, region_b); c[2] in {"internal", "periodic"}</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.<span class="bu">any</span>(np.isin(c[<span class="dv">0</span>], <span class="bu">list</span>(unique))):</span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>            diams.append(<span class="fl">2.0</span> <span class="op">*</span> <span class="bu">float</span>(c[<span class="dv">4</span>][<span class="dv">0</span>]))</span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">min</span>(diams) <span class="cf">if</span> diams <span class="cf">else</span> <span class="bu">float</span>(<span class="st">"nan"</span>)</span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'PLD (Å)'</span><span class="sc">:&gt;12}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'# unit-cell windows'</span><span class="sc">:&gt;22}</span><span class="ss">"</span>)</span>
-<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">48</span>)</span>
-<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
-<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>    n_uc <span class="op">=</span> <span class="bu">sum</span>(<span class="dv">1</span> <span class="cf">for</span> c <span class="kw">in</span> seg[<span class="st">"connections"</span>] <span class="cf">if</span> np.<span class="bu">any</span>(np.isin(c[<span class="dv">0</span>], <span class="bu">list</span>(seg[<span class="st">"unique_regions"</span>]))))</span>
-<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>compute_pld(seg)<span class="sc">:&gt;12.3f}</span><span class="ss"> </span><span class="sc">{</span>n_uc<span class="sc">:&gt;22}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    _, pld, _, _ <span class="op">=</span> mgr.get_pore_dia_mgr_winding(results<span class="op">=</span>seg)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>pld<span class="sc">:.3f}</span><span class="ss"> Å"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>Table           PLD (Å)    # unit-cell windows
-------------------------------------------------
-bondi             7.356                    108
-crc               7.358                    108
-alvarez           7.218                    108</code></pre>
+<pre><code>bondi      7.914 Å
+crc        7.914 Å
+alvarez    7.774 Å</code></pre>
 </div>
 </div>
-<p>The PLD for IRMOF-1 is <strong>~7.3 Å for Bondi and CRC</strong>, dropping to <strong>~7.2 Å for Alvarez</strong>. The metal-heavy Alvarez table tightens the windows most. For MOFs with a <em>single</em> gating window (e.g.&nbsp;ZIF-8, MOF-74), a 0.1 Å change in PLD is the difference between “passes N₂ at 77 K” and “doesn’t”.</p>
+<p>The PLD is 7.914 Å with Bondi or CRC and 7.774 Å with Alvarez. The minimum, mean and maximum peak radii are respectively 5.284, 6.357 and 7.538 Å for Bondi, 5.384, 6.407 and 7.538 Å for CRC, and 5.284, 6.322 and 7.468 Å for Alvarez.</p>
 </section>
 <section id="volume-comparison" class="level3">
 <h3 class="anchored" data-anchor-id="volume-comparison">Volume comparison</h3>
-<p>The connected-pore volume also tracks the VDW table directly.</p>
-<div id="2cd98245" class="cell" data-execution_count="11">
+<p>Count grid voxels with clearance above 1 Å to estimate the volume that can contain a probe center, across all pockets.</p>
+<div id="b06f5133" class="cell" data-execution_count="9">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> void_volume(dgrid, spacing):</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>((dgrid <span class="op">&gt;</span> <span class="fl">1.0</span>).<span class="bu">sum</span>()) <span class="op">*</span> (spacing <span class="op">**</span> <span class="dv">3</span>)</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'void volume (Å³)'</span><span class="sc">:&gt;18}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'relative to bondi'</span><span class="sc">:&gt;20}</span><span class="ss">"</span>)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">52</span>)</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>v_b <span class="op">=</span> void_volume(dgrid_bondi, spacing)</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid <span class="kw">in</span> [(<span class="st">"bondi"</span>, dgrid_bondi), (<span class="st">"crc"</span>, dgrid_crc), (<span class="st">"alvarez"</span>, dgrid_alvarez)]:</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> void_volume(dgrid, spacing)</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>v<span class="sc">:&gt;18.1f}</span><span class="ss"> </span><span class="sc">{</span>v <span class="op">/</span> v_b<span class="sc">:&gt;20.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> void_volume(dgrid, atoms):</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>((dgrid <span class="op">&gt;</span> <span class="fl">1.0</span>).<span class="bu">sum</span>()) <span class="op">*</span> (atoms.get_volume() <span class="op">/</span> dgrid.size)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="st">'Table'</span><span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'void volume (Å³)'</span><span class="sc">:&gt;18}</span><span class="ss"> </span><span class="sc">{</span><span class="st">'relative to bondi'</span><span class="sc">:&gt;20}</span><span class="ss">"</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="dv">52</span>)</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>v_b <span class="op">=</span> void_volume(dgrid_bondi, atoms)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid <span class="kw">in</span> [(<span class="st">"bondi"</span>, dgrid_bondi), (<span class="st">"crc"</span>, dgrid_crc), (<span class="st">"alvarez"</span>, dgrid_alvarez)]:</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    v <span class="op">=</span> void_volume(dgrid, atoms)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:&lt;10}</span><span class="ss"> </span><span class="sc">{</span>v<span class="sc">:&gt;18.1f}</span><span class="ss"> </span><span class="sc">{</span>v <span class="op">/</span> v_b<span class="sc">:&gt;20.4f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Table        void volume (Å³)    relative to bondi
 ----------------------------------------------------
-bondi                 10451.0               1.0000
-crc                   10517.0               1.0063
-alvarez               10180.0               0.9741</code></pre>
+bondi                 10226.2               1.0000
+crc                   10314.4               1.0086
+alvarez                9983.9               0.9763</code></pre>
 </div>
 </div>
-<p>The relative volumes should differ by 1–3 % for IRMOF-1 (a robust MOF); for MOFs with narrow channels the spread is larger.</p>
+<p>IRMOF-1 has 10,226 Å³ with Bondi, 10,314 Å³ with CRC and 9,984 Å³ with Alvarez at this threshold.</p>
 </section>
 </section>
 <section id="step-7-the-audit-trail" class="level2">
 <h2 class="anchored" data-anchor-id="step-7-the-audit-trail">Step 7: The audit trail</h2>
 <p>Every segmentation result carries the table choice. The same <code>seg</code> dict from above can answer <em>“what radii were used to build this?”</em> years later.</p>
-<div id="86a776f9" class="cell" data-execution_count="12">
+<div id="79781264" class="cell" data-execution_count="10">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    ip <span class="op">=</span> seg[<span class="st">"input_params"</span>]</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> audit:"</span>)</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  vdw_radii_set:         </span><span class="sc">{</span>ip<span class="sc">.</span>get(<span class="st">'vdw_radii_set'</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  vdw_radii_by_symbol:   </span><span class="sc">{</span>ip<span class="sc">.</span>get(<span class="st">'vdw_radii_by_symbol'</span>)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, seg <span class="kw">in</span> [(<span class="st">"bondi"</span>, seg_bondi), (<span class="st">"crc"</span>, seg_crc), (<span class="st">"alvarez"</span>, seg_alvarez)]:</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    ip <span class="op">=</span> seg[<span class="st">"input_params"</span>]</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="ch">\n</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss"> audit:"</span>)</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  vdw_radii_set:         </span><span class="sc">{</span>ip<span class="sc">.</span>get(<span class="st">'vdw_radii_set'</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"  vdw_radii_by_symbol:   </span><span class="sc">{</span>ip<span class="sc">.</span>get(<span class="st">'vdw_radii_by_symbol'</span>)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
 bondi audit:
   vdw_radii_set:         bondi_crc_fallback
-  vdw_radii_by_symbol:   {'Zn': 1.73, 'O': 1.52, 'C': 1.7, 'H': 1.2}
+  vdw_radii_by_symbol:   {'Zn': 2.01, 'O': 1.52, 'C': 1.7, 'H': 1.2}
 
 crc audit:
   vdw_radii_set:         crc
@@ -859,75 +826,37 @@ alvarez audit:
   vdw_radii_by_symbol:   {'Zn': 2.39, 'O': 1.5, 'C': 1.77, 'H': 1.2}</code></pre>
 </div>
 </div>
-<p>The same field is what <code>pocket_typing</code> reads to decide which <code>max_r</code> calibration to use, so the audit trail is also <em>functional</em>, not just cosmetic.</p>
+<p>Pocket typing uses its own Bondi-with-CRC grid unless you set <code>typing_radii</code> to another table or to <code>"segmentation"</code>.</p>
 </section>
 <section id="step-8-visualising-the-effect" class="level2">
 <h2 class="anchored" data-anchor-id="step-8-visualising-the-effect">Step 8: Visualising the effect</h2>
-<p>The cleanest visual side-by-side is the <strong>isovalue</strong> of the dgrid at a fixed probe radius. Lowering the VDW radii is equivalent to raising the isovalue, so the same isosurface at <code>dgrid = 1.5 Å</code> shows <em>less</em> accessible surface for Alvarez than for Bondi.</p>
-<div id="8c434c02" class="cell" data-execution_count="13">
+<p>The cleanest visual side-by-side is the <strong>isovalue</strong> of the dgrid at a fixed probe radius. Compare the volume above each clearance threshold using the same thresholds on all three grids.</p>
+<div id="b3fd924e" class="cell" data-execution_count="11">
 <details class="code-fold">
 <summary>Show code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One line per table, one column per probe radius</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (Useful as a quick figure for a paper or report)</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid <span class="kw">in</span> [(<span class="st">"bondi"</span>, dgrid_bondi), (<span class="st">"crc"</span>, dgrid_crc), (<span class="st">"alvarez"</span>, dgrid_alvarez)]:</span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> probe <span class="kw">in</span> [<span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.5</span>]:</span>
-<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        n_vox <span class="op">=</span> <span class="bu">int</span>((dgrid <span class="op">&gt;</span> probe).<span class="bu">sum</span>())</span>
-<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"table"</span>: name, <span class="st">"probe_a"</span>: probe, <span class="st">"n_voxels"</span>: n_vox,</span>
-<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"volume_a3"</span>: n_vox <span class="op">*</span> spacing<span class="op">**</span><span class="dv">3</span>})</span>
-<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(rows).pivot(index<span class="op">=</span><span class="st">"table"</span>, columns<span class="op">=</span><span class="st">"probe_a"</span>, values<span class="op">=</span><span class="st">"volume_a3"</span>)</span>
-<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Accessible volume (Å³) at each probe radius:"</span>)</span>
-<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.<span class="bu">round</span>(<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One line per table, one column per probe radius</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (Useful as a quick figure for a paper or report)</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, dgrid <span class="kw">in</span> [(<span class="st">"bondi"</span>, dgrid_bondi), (<span class="st">"crc"</span>, dgrid_crc), (<span class="st">"alvarez"</span>, dgrid_alvarez)]:</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> probe <span class="kw">in</span> [<span class="fl">1.0</span>, <span class="fl">1.5</span>, <span class="fl">2.0</span>, <span class="fl">2.5</span>]:</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>        n_vox <span class="op">=</span> <span class="bu">int</span>((dgrid <span class="op">&gt;</span> probe).<span class="bu">sum</span>())</span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        rows.append({<span class="st">"table"</span>: name, <span class="st">"probe_a"</span>: probe, <span class="st">"n_voxels"</span>: n_vox,</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"volume_a3"</span>: n_vox <span class="op">*</span> atoms.get_volume() <span class="op">/</span> dgrid.size})</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame(rows).pivot(index<span class="op">=</span><span class="st">"table"</span>, columns<span class="op">=</span><span class="st">"probe_a"</span>, values<span class="op">=</span><span class="st">"volume_a3"</span>)</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Volume above each clearance threshold (Å³):"</span>)</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(df.<span class="bu">round</span>(<span class="dv">1</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>Accessible volume (Å³) at each probe radius:
+<pre><code>Volume above each clearance threshold (Å³):
 probe_a      1.0     1.5     2.0     2.5
 table                                   
-alvarez  10180.0  8292.0  6485.0  4785.0
-bondi    10451.0  8509.0  6638.0  4911.0
-crc      10517.0  8638.0  6743.0  5004.0</code></pre>
+alvarez   9983.9  8132.3  6360.1  4692.8
+bondi    10226.2  8342.2  6507.2  4816.4
+crc      10314.4  8471.6  6613.1  4907.6</code></pre>
 </div>
 </div>
-<p>The pattern: at every probe radius, accessible volume is <strong>largest for CRC, smallest for Alvarez</strong>, with Bondi in between. The differences are largest at small probe radii (where the VDW table choice matters most for surface area) and shrink at large probes.</p>
-</section>
-<section id="which-table-to-use" class="level2">
-<h2 class="anchored" data-anchor-id="which-table-to-use">Which table to use</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 40%">
-<col style="width: 59%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Situation</th>
-<th>Recommendation</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>General MOF / ZIF / COF screening</td>
-<td><strong>Bondi / CRC</strong> — the historical default; matches zeo++ and PoreBlazer</td>
-</tr>
-<tr class="even">
-<td>Open-metal MOFs (Cu-paddlewheel, Zn₄O, Zr₆) where metal radius matters most</td>
-<td><strong>Alvarez</strong> — modern, explicit, metal-friendly</td>
-</tr>
-<tr class="odd">
-<td>Reproducing an old paper that used Mendeleev</td>
-<td><strong>CRC / Mendeleev</strong> — match the original</td>
-</tr>
-<tr class="even">
-<td>Custom (e.g.&nbsp;UFF, Dreiding)</td>
-<td>Pass a per-atom array + <code>vdw_radii_set="array"</code></td>
-</tr>
-<tr class="odd">
-<td>Comparing across packages</td>
-<td><strong>Always</strong> record the choice in <code>vdw_radii_set=</code></td>
-</tr>
-</tbody>
-</table>
-<p><strong>Our default recommendation: Bondi/CRC.</strong> It is the de-facto community standard for MOF characterisation, it is what <code>default_vdw_radii_angstrom</code> returns, and it is what most published PLDs / void fractions are quoted against. Switch to Alvarez when the metal chemistry dominates (open-metal sites, large metal nodes) and you want the most modern calibration.</p>
+<p>For this IRMOF-1 cell, CRC gives the most probe-center volume at each threshold shown, followed by Bondi and Alvarez.</p>
 </section>
 <section id="parameter-reference" class="level2">
 <h2 class="anchored" data-anchor-id="parameter-reference">Parameter reference</h2>
@@ -947,7 +876,7 @@ crc      10517.0  8638.0  6743.0  5004.0</code></pre>
 <tbody>
 <tr class="odd">
 <td><code>vdw_radii_set</code></td>
-<td><code>"bondi_crc_fallback"</code></td>
+<td><code>None</code> (recorded as <code>"not_recorded"</code>)</td>
 <td>Audit tag — does <em>not</em> recompute the dgrid. One of <code>"bondi"</code>, <code>"bondi_crc_fallback"</code>, <code>"crc"</code>, <code>"mendeleev"</code>, <code>"alvarez"</code>, <code>"array"</code>.</td>
 </tr>
 <tr class="even">
@@ -963,53 +892,9 @@ crc      10517.0  8638.0  6743.0  5004.0</code></pre>
 </tbody>
 </table>
 </section>
-<section id="tips" class="level2">
-<h2 class="anchored" data-anchor-id="tips">Tips</h2>
-<ul>
-<li><strong>Always pass <code>radii=</code> when building the dgrid</strong> if you want a non-Bondi table. The default is Bondi/CRC, not “auto-detect”.</li>
-<li><strong>Always pass <code>vdw_radii_set=</code> when calling the segmentation</strong> so the audit trail captures your choice. The same key in <code>seg['input_params']</code> is what downstream pocket typing reads.</li>
-<li><strong>When comparing two segmentations of the same MOF</strong>, plot <code>pocket_radius</code> (from <code>maxima_info</code>) and PLD side-by-side. Those two numbers capture &gt;90 % of the practical difference.</li>
-<li><strong>Don’t mix tables across steps.</strong> If you build a dgrid with Bondi and then pass <code>vdw_radii_set="alvarez"</code>, the audit will be wrong. The tag must match the dgrid.</li>
-</ul>
-</section>
-<section id="troubleshooting" class="level2">
-<h2 class="anchored" data-anchor-id="troubleshooting">Troubleshooting</h2>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 32%">
-<col style="width: 50%">
-<col style="width: 17%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Symptom</th>
-<th>Likely cause</th>
-<th>Fix</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>ValueError: unknown vdw_radii_set</code></td>
-<td>A typo or unsupported tag</td>
-<td>Use one of <code>bondi</code> / <code>bondi_crc_fallback</code> / <code>crc</code> / <code>mendeleev</code> / <code>alvarez</code> / <code>array</code></td>
-</tr>
-<tr class="even">
-<td>Same PLD across all three tables</td>
-<td>The dgrid was built with the same table in all three runs (forgot <code>radii=</code>)</td>
-<td>Pass <code>radii=</code> explicitly when building each dgrid</td>
-</tr>
-<tr class="odd">
-<td>Pockets “disappear” under Alvarez</td>
-<td>The dgrid is too tight — the h-maxima threshold cuts too many peaks</td>
-<td>Lower <code>threshold_abs</code> (e.g.&nbsp;1.5 → 1.0) and re-run with the same dgrid</td>
-</tr>
-<tr class="even">
-<td><code>vdw_radii_by_symbol</code> shows wrong values</td>
-<td>You passed <code>vdw_radii_set</code> but built the dgrid with a different table</td>
-<td>Build the dgrid with the matching <code>radii=</code> first</td>
-</tr>
-</tbody>
-</table>
+<section id="reproducing-a-different-set" class="level2">
+<h2 class="anchored" data-anchor-id="reproducing-a-different-set">Reproducing a different set</h2>
+<p>Pass the same per-atom radii to the grid builder and to segmentation as <code>vdw_radii_angstrom=</code> if you want to record the exact array. Use <code>typing_radii="segmentation"</code> to type pockets on that analysis grid. See the <a href="./vdw_radii_migration.html">before-and-after report</a> for measured changes and the release note for reproducing the previous defaults.</p>
 </section>
 <section id="next-steps" class="level2">
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>

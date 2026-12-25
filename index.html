@@ -554,7 +554,7 @@ flowchart TB
 </tr>
 <tr class="even">
 <td><strong>Install</strong></td>
-<td>Clone + build <code>mgr_rust</code> (<a href="#install">below</a>)</td>
+<td><code>pip install mofography</code> (<a href="#install">options</a>)</td>
 <td>Separate repo; <code>pip install -e .</code> + Rust (<a href="https://github.com/arung-northwestern/mgr_cli_py">README</a>)</td>
 <td>None — <a href="https://arung-northwestern-mofography-web-demo.hf.space/">open demo</a></td>
 </tr>
@@ -629,70 +629,72 @@ BibTeX
 <span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> m</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.__version__, m.__git_revision__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(m.__version__)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <hr>
 </section>
 <section id="install" class="level2">
 <h2 class="anchored" data-anchor-id="install">Install the library</h2>
-<p>This repository is the <strong>full Python package</strong>. There is no PyPI wheel yet: you install dependencies, compile <strong><code>mgr_rust</code></strong> with <a href="https://www.maturin.rs/">maturin</a> in <strong>release</strong> mode (important for speed on your CPU), then <code>pip install -e .</code>.</p>
-<p><strong>Python:</strong> 3.10–3.12 (3.11 recommended) · <strong>Rust:</strong> <a href="https://rustup.rs/">rustup</a> · <strong>OS:</strong> Linux, macOS, Windows</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install mofography</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>This downloads a prebuilt wheel with <code>mgr_rust</code> already compiled. There are wheels for macOS (Apple Silicon), Linux (x86-64 and ARM) and Windows (x86-64). The x86-64 wheels need a CPU with AVX2. No Rust is needed.</p>
+<p>Build from source, as described below, if you develop the package, have an Intel Mac or an older CPU, or want a build tuned to your CPU.</p>
+<p><strong>Python:</strong> 3.10–3.12 (3.11 recommended) · <strong>Rust:</strong> <a href="https://rustup.rs/">rustup</a>, only to build from source · <strong>OS:</strong> Linux, macOS, Windows</p>
 <p><strong>Pin a paper/release checkout (optional):</strong></p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> checkout 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="one-command-linux-macos" class="level3">
 <h3 class="anchored" data-anchor-id="one-command-linux-macos">One command (Linux / macOS)</h3>
 <p><strong>A. Fresh sandbox with <a href="https://github.com/astral-sh/uv">uv</a></strong> (creates <code>.venv</code> in the clone):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>B. Active conda / venv</strong> (installs into the Python you already activated):</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> pip-existing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> pip-existing</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Pin a release in the one-liner:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox <span class="at">--ref</span> 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/mofography/mofography/master/scripts/install_mofography.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> <span class="at">--mode</span> uv-sandbox <span class="at">--ref</span> 2026.10.09.1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>From an existing clone: <code>./scripts/install_mofography.sh --mode uv-sandbox</code> or <code>--mode pip-existing --repo-dir .</code></p>
 </section>
 <section id="windows-powershell" class="level3">
 <h3 class="anchored" data-anchor-id="windows-powershell">Windows (PowerShell)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>git clone https<span class="op">://</span>github<span class="op">.</span><span class="fu">com</span><span class="op">/</span>mofography<span class="op">/</span>mofography<span class="op">.</span><span class="fu">git</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> mofography</span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>git checkout <span class="dv">2026.10</span><span class="op">.</span><span class="dv">09.1</span> <span class="co"># optional</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install_mofography<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>git clone https<span class="op">://</span>github<span class="op">.</span><span class="fu">com</span><span class="op">/</span>mofography<span class="op">/</span>mofography<span class="op">.</span><span class="fu">git</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cd</span> mofography</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>git checkout <span class="dv">2026.10</span><span class="op">.</span><span class="dv">09.1</span> <span class="co"># optional</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="op">.</span>\scripts\install_mofography<span class="op">.</span><span class="fu">ps1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="manual-steps-any-os" class="level3">
 <h3 class="anchored" data-anchor-id="manual-steps-any-os">Manual steps (any OS)</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> mgr_env python=3.11 <span class="at">-y</span> <span class="kw">&amp;&amp;</span> <span class="ex">conda</span> activate mgr_env <span class="co"># or your venv</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pymatgen ase dask networkx scikit-image scikit-learn plotly freud rdkit <span class="at">-y</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install maturin</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_rust <span class="kw">&amp;&amp;</span> <span class="ex">maturin</span> develop <span class="at">--release</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> mgr_env python=3.11 <span class="at">-y</span> <span class="kw">&amp;&amp;</span> <span class="ex">conda</span> activate mgr_env <span class="co"># or your venv</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> install <span class="at">-c</span> conda-forge pymatgen ase dask networkx scikit-image scikit-learn plotly freud rdkit <span class="at">-y</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mofography/mofography.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> mofography</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install maturin</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_rust <span class="kw">&amp;&amp;</span> <span class="ex">maturin</span> develop <span class="at">--release</span> <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ..</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> pip install <span class="at">-e</span> .</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><strong>Verify:</strong> <code>python -c "import mgr_rust, mofography as m; print(m.__version__)"</code></p>
 <p>After <code>git pull</code>, rebuild Rust: <code>cd mgr_rust &amp;&amp; maturin develop --release</code></p>
 <p>More detail: <a href="rust_backend_documentation.html">docs/rust_backend_documentation.md</a>, <a href="install.html">install guide</a>.</p>
-<p>We do <strong>not</strong> ship prebuilt <code>mgr_rust</code> wheels per OS — local <code>--release</code> builds match your machine best.</p>
+<p>To tune a source build to your CPU, set <code>RUSTFLAGS="-C target-cpu=native"</code> first.</p>
 <hr>
 </section>
 </section>
 <section id="quick-test" class="level2">
 <h2 class="anchored" data-anchor-id="quick-test">Quick test</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mofography.cif_io <span class="im">import</span> read_cif_to_ase</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read_cif_to_ase(<span class="st">"examples/TestCIFs/P1-IRMOF-1.cif"</span>)</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Distance grid</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>dgrid <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing).astype(np.float32)</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Periodic segmentation: pockets, PBC merging, windows</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> mgr.do_periodic_segmentation_rust(</span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    dgrid, atoms, spacing<span class="op">=</span>spacing,</span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    compute_connections<span class="op">=</span><span class="va">True</span>, return_dgrid<span class="op">=</span><span class="va">True</span>, disable_tqdm<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Pore graph (pockets = nodes, windows = edges)</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>rag <span class="op">=</span> mgr.rag_from_connections(seg[<span class="st">"connections"</span>], seg[<span class="st">"all_maxima"</span>])</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mofography.cif_io <span class="im">import</span> read_cif_to_ase</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>atoms <span class="op">=</span> read_cif_to_ase(<span class="st">"examples/TestCIFs/P1-IRMOF-1.cif"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Distance grid</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>spacing <span class="op">=</span> <span class="fl">0.5</span>  <span class="co"># Å</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>dgrid <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span>spacing).astype(np.float32)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Periodic segmentation: pockets, PBC merging, windows</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>seg <span class="op">=</span> mgr.do_periodic_segmentation_rust(</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    dgrid, atoms, spacing<span class="op">=</span>spacing,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    compute_connections<span class="op">=</span><span class="va">True</span>, return_dgrid<span class="op">=</span><span class="va">True</span>, disable_tqdm<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Pore graph (pockets = nodes, windows = edges)</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>rag <span class="op">=</span> mgr.rag_from_connections(seg[<span class="st">"connections"</span>], seg[<span class="st">"all_maxima"</span>])</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>See the full <a href="quick_start.html">Quick start</a> for pocket types, windows, and textural properties (LCD, PLD, surface area, void volume).</p>
 <p>Interactive <strong>Three.js HTML</strong> is not stored in this repo; export from the <strong>web demo</strong> or <a href="https://github.com/arung-northwestern/mgr_cli_py"><code>mgr_cli_py</code></a>, or regenerate with <code>examples/gen_*_threejs.py</code>.</p>
 <hr>

@@ -390,7 +390,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This repository is the <strong>full Python package</strong>. There is no PyPI wheel yet: you install dependencies, compile <code>mgr_rust</code> with <a href="https://www.maturin.rs/">maturin</a> in <strong>release</strong> mode (important for speed on your CPU), then <code>pip install -e .</code>.</p>
+<p>Install prebuilt wheels with <code>pip install mofography</code> (or <code>uv add mofography</code>). To build for your exact CPU, or to develop, install dependencies, compile <code>mgr_rust</code> with <a href="https://www.maturin.rs/">maturin</a> in <strong>release</strong> mode (important for speed on your CPU), then <code>pip install -e .</code>.</p>
 <p><strong>Requirements:</strong> Python 3.10–3.12 (3.11 recommended) · Rust via <a href="https://rustup.rs/">rustup</a> · Linux, macOS, or Windows. NumPy 1.20 and the 2.x series are both supported; if you hit a deprecation or type-promotion warning, open an issue with your <code>numpy</code> version.</p>
 <section id="pin-a-release-optional" class="level2">
 <h2 class="anchored" data-anchor-id="pin-a-release-optional">Pin a release (optional)</h2>
@@ -434,12 +434,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="after-git-pull">After <code>git pull</code></h2>
 <p>Rebuild the Rust extension:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mgr_rust <span class="kw">&amp;&amp;</span> <span class="ex">maturin</span> develop <span class="at">--release</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>We do <strong>not</strong> ship prebuilt <code>mgr_rust</code> wheels per OS: local <code>--release</code> builds match your machine best. More on the backend: <a href="https://github.com/mofography/mofography/blob/master/docs/rust_backend_documentation.md">Rust backend notes</a>.</p>
+<p>To tune a source build to your CPU, set <code>RUSTFLAGS="-C target-cpu=native"</code> first. More on the backend: <a href="https://github.com/mofography/mofography/blob/master/docs/rust_backend_documentation.md">Rust backend notes</a>.</p>
 </section>
 <section id="quick-test" class="level2">
 <h2 class="anchored" data-anchor-id="quick-test">Quick test</h2>
 <p>Run the two core calls on a CIF from the repo (the full walkthrough is <a href="./quick_start.html">Quick start</a>):</p>
-<div id="c86af52e" class="cell" data-execution_count="2">
+<div id="cb74f253" class="cell" data-execution_count="1">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ase.io <span class="im">import</span> read</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>

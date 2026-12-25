@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Compare all four distance grid backends (rust_exact, rust_aabb, rust_aabb_interp, cpu/dask), pick the right one for your system size, and learn which two methods to never use.">
+<meta name="description" content="Compare all four distance grid backends (rust_exact, rust_rtree, rust_rtree_interp, cpu/dask), pick the right one for your system size, and learn which two methods to never use.">
 
 <title>Distance Grid Methods — Choosing the Right Backend – mofography</title>
 <style>
@@ -362,19 +362,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#signatures" id="toc-signatures" class="nav-link" data-scroll-target="#signatures">Signatures</a>
   <ul class="collapse">
   <li><a href="#dgrid_from_atoms_rust-exact-brute-force" id="toc-dgrid_from_atoms_rust-exact-brute-force" class="nav-link" data-scroll-target="#dgrid_from_atoms_rust-exact-brute-force">1. <code>dgrid_from_atoms_rust</code> — exact, brute-force</a></li>
-  <li><a href="#dgrid_from_atoms_aabb_rust-r-tree-memory-efficient" id="toc-dgrid_from_atoms_aabb_rust-r-tree-memory-efficient" class="nav-link" data-scroll-target="#dgrid_from_atoms_aabb_rust-r-tree-memory-efficient">2. <code>dgrid_from_atoms_aabb_rust</code> — R-tree, memory-efficient</a></li>
-  <li><a href="#dgrid_from_atoms_aabb_interp_rust-coarse-trilinear" id="toc-dgrid_from_atoms_aabb_interp_rust-coarse-trilinear" class="nav-link" data-scroll-target="#dgrid_from_atoms_aabb_interp_rust-coarse-trilinear">3. <code>dgrid_from_atoms_aabb_interp_rust</code> — coarse + trilinear</a></li>
+  <li><a href="#dgrid_from_atoms_rtree_rust-r-tree-memory-efficient" id="toc-dgrid_from_atoms_rtree_rust-r-tree-memory-efficient" class="nav-link" data-scroll-target="#dgrid_from_atoms_rtree_rust-r-tree-memory-efficient">2. <code>dgrid_from_atoms_rtree_rust</code> — R-tree, memory-efficient</a></li>
+  <li><a href="#dgrid_from_atoms_rtree_interp_rust-coarse-trilinear" id="toc-dgrid_from_atoms_rtree_interp_rust-coarse-trilinear" class="nav-link" data-scroll-target="#dgrid_from_atoms_rtree_interp_rust-coarse-trilinear">3. <code>dgrid_from_atoms_rtree_interp_rust</code> — coarse + trilinear</a></li>
   <li><a href="#dgrid_from_atoms_cpu-freud-dask-python" id="toc-dgrid_from_atoms_cpu-freud-dask-python" class="nav-link" data-scroll-target="#dgrid_from_atoms_cpu-freud-dask-python">4. <code>dgrid_from_atoms_cpu</code> — freud + Dask, Python</a></li>
   </ul></li>
   <li><a href="#decision-tree" id="toc-decision-tree" class="nav-link" data-scroll-target="#decision-tree">Decision tree</a>
   <ul class="collapse">
   <li><a href="#rule-of-thumb" id="toc-rule-of-thumb" class="nav-link" data-scroll-target="#rule-of-thumb">Rule of thumb</a></li>
   </ul></li>
-  <li><a href="#auto-aabb-policy-interactive-app" id="toc-auto-aabb-policy-interactive-app" class="nav-link" data-scroll-target="#auto-aabb-policy-interactive-app">Auto-AABB policy (interactive app)</a></li>
+  <li><a href="#auto-r-tree-policy-interactive-app" id="toc-auto-r-tree-policy-interactive-app" class="nav-link" data-scroll-target="#auto-r-tree-policy-interactive-app">Auto-R-tree policy (interactive app)</a></li>
   <li><a href="#setup" id="toc-setup" class="nav-link" data-scroll-target="#setup">Setup</a></li>
   <li><a href="#method-1-dgrid_from_atoms_rust-default" id="toc-method-1-dgrid_from_atoms_rust-default" class="nav-link" data-scroll-target="#method-1-dgrid_from_atoms_rust-default">Method 1: <code>dgrid_from_atoms_rust</code> (default)</a></li>
-  <li><a href="#method-2-dgrid_from_atoms_aabb_rust-memory-efficient" id="toc-method-2-dgrid_from_atoms_aabb_rust-memory-efficient" class="nav-link" data-scroll-target="#method-2-dgrid_from_atoms_aabb_rust-memory-efficient">Method 2: <code>dgrid_from_atoms_aabb_rust</code> (memory-efficient)</a></li>
-  <li><a href="#method-3-dgrid_from_atoms_aabb_interp_rust-very-large-systems" id="toc-method-3-dgrid_from_atoms_aabb_interp_rust-very-large-systems" class="nav-link" data-scroll-target="#method-3-dgrid_from_atoms_aabb_interp_rust-very-large-systems">Method 3: <code>dgrid_from_atoms_aabb_interp_rust</code> (very large systems)</a></li>
+  <li><a href="#method-2-dgrid_from_atoms_rtree_rust-memory-efficient" id="toc-method-2-dgrid_from_atoms_rtree_rust-memory-efficient" class="nav-link" data-scroll-target="#method-2-dgrid_from_atoms_rtree_rust-memory-efficient">Method 2: <code>dgrid_from_atoms_rtree_rust</code> (memory-efficient)</a></li>
+  <li><a href="#method-3-dgrid_from_atoms_rtree_interp_rust-very-large-systems" id="toc-method-3-dgrid_from_atoms_rtree_interp_rust-very-large-systems" class="nav-link" data-scroll-target="#method-3-dgrid_from_atoms_rtree_interp_rust-very-large-systems">Method 3: <code>dgrid_from_atoms_rtree_interp_rust</code> (very large systems)</a></li>
   <li><a href="#method-4-dgrid_from_atoms_cpu-legacy-python" id="toc-method-4-dgrid_from_atoms_cpu-legacy-python" class="nav-link" data-scroll-target="#method-4-dgrid_from_atoms_cpu-legacy-python">Method 4: <code>dgrid_from_atoms_cpu</code> (legacy / Python)</a></li>
   <li><a href="#side-by-side-timing" id="toc-side-by-side-timing" class="nav-link" data-scroll-target="#side-by-side-timing">Side-by-side timing</a></li>
   <li><a href="#broken-methods" id="toc-broken-methods" class="nav-link" data-scroll-target="#broken-methods">Broken methods</a></li>
@@ -397,7 +397,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    Compare all four distance grid backends (rust_exact, rust_aabb, rust_aabb_interp, cpu/dask), pick the right one for your system size, and learn which two methods to never use.
+    Compare all four distance grid backends (rust_exact, rust_rtree, rust_rtree_interp, cpu/dask), pick the right one for your system size, and learn which two methods to never use.
   </div>
 </div>
 
@@ -421,7 +421,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ol type="1">
 <li>The four <strong>active</strong> distance grid backends and their exact signatures</li>
 <li>A <strong>decision tree</strong> mapping system size to the right method</li>
-<li>The <strong>auto-AABB</strong> policy the interactive app uses</li>
+<li>The <strong>auto-R-tree</strong> policy the interactive app uses</li>
 <li>⚠️ The two <strong>broken</strong> methods to <em>never</em> use and why</li>
 </ol>
 <p>If you have not done so, please complete the <a href="./distance_grid.html">Distance Grid tutorial</a> first — the rest of this page assumes you understand what a <code>dgrid</code> is and what <code>spacing</code> controls.</p>
@@ -455,15 +455,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>2</td>
-<td><code>dgrid_from_atoms_aabb_rust</code></td>
+<td><code>dgrid_from_atoms_rtree_rust</code></td>
 <td>R-tree (AABB) neighbor search in Rust</td>
 <td>Large systems, memory-constrained</td>
 <td>✅ Active</td>
 </tr>
 <tr class="odd">
 <td>3</td>
-<td><code>dgrid_from_atoms_aabb_interp_rust</code></td>
-<td>Coarse AABB + trilinear interpolation</td>
+<td><code>dgrid_from_atoms_rtree_interp_rust</code></td>
+<td>Coarse R-tree + trilinear interpolation</td>
 <td>Very large systems, mild smoothing OK</td>
 <td>✅ Active</td>
 </tr>
@@ -527,17 +527,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>radii</code></td>
 <td><code>np.ndarray</code> or <code>None</code></td>
 <td><code>None</code></td>
-<td>Per-atom VDW radii (Å). <code>None</code> → Bondi (1964) with Mendeleev fill</td>
+<td>Per-atom VDW radii (Å). <code>None</code> → Bondi (1964) with CRC fallback</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Returns:</strong> <code>np.ndarray</code> of shape <code>(nx, ny, nz)</code>, signed distance to the nearest atom surface.</p>
-<p><strong>Strategy:</strong> Thread-parallel (Rayon) brute-force — every grid point is checked against every atom using an <em>exact</em> minimum-image convention. Orthogonal cells use a SIMD-optimized SoA path; skewed cells fall back to a 7-image Wassenaar construction. O(N_atoms × N_grid) work, O(N_grid) memory.</p>
+<p><strong>Strategy:</strong> Thread-parallel (Rayon) brute-force — every grid point is checked against every atom using an <em>exact</em> minimum-image convention. Orthogonal cells use a SIMD-optimized SoA path; skewed cells use a 7-image rule and then recompute exactly, over 27 images, any voxel the 7-image rule cannot certify (the face-only rule can miss edge and corner images on triclinic cells). O(N_atoms × N_grid) work, O(N_grid) memory.</p>
 <p><strong>Use when:</strong> you want the most accurate distance grid and you have enough RAM for one float32 per voxel.</p>
 </section>
-<section id="dgrid_from_atoms_aabb_rust-r-tree-memory-efficient" class="level3">
-<h3 class="anchored" data-anchor-id="dgrid_from_atoms_aabb_rust-r-tree-memory-efficient">2. <code>dgrid_from_atoms_aabb_rust</code> — R-tree, memory-efficient</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dgrid_from_atoms_aabb_rust(ase_atoms, spacing, radii<span class="op">=</span><span class="va">None</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="dgrid_from_atoms_rtree_rust-r-tree-memory-efficient" class="level3">
+<h3 class="anchored" data-anchor-id="dgrid_from_atoms_rtree_rust-r-tree-memory-efficient">2. <code>dgrid_from_atoms_rtree_rust</code> — R-tree, memory-efficient</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>dgrid_from_atoms_rtree_rust(ase_atoms, spacing, radii<span class="op">=</span><span class="va">None</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 31%">
@@ -580,12 +580,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p><strong>Strategy:</strong> Builds a Rust AABB (axis-aligned bounding box) tree on the atoms, then queries <code>n_neighbors</code> nearest atoms for every grid point under PBC. The minimum of <code>dist - radii[nbr]</code> becomes the surface distance. Memory is dominated by the R-tree, <em>not</em> by the grid → much smaller RAM footprint than brute force on large cells.</p>
+<p><strong>Strategy:</strong> Builds a Rust R-tree (built on axis-aligned bounding boxes) on the atoms, then queries <code>n_neighbors</code> nearest atoms for every grid point under PBC. The minimum of <code>dist - radii[nbr]</code> becomes the surface distance. Memory is dominated by the R-tree, <em>not</em> by the grid → much smaller RAM footprint than brute force on large cells.</p>
 <p><strong>Use when:</strong> cells &gt; 50 Å or atoms &gt; 1000 and the brute-force Rust path runs out of memory. Accuracy depends on <code>n_neighbors</code>: 10 is safe for typical MOFs; reduce to 4–6 if the structure has very large open channels where the nearest atoms may be far apart, and consider whether you need 20+ for tiny-pore systems.</p>
 </section>
-<section id="dgrid_from_atoms_aabb_interp_rust-coarse-trilinear" class="level3">
-<h3 class="anchored" data-anchor-id="dgrid_from_atoms_aabb_interp_rust-coarse-trilinear">3. <code>dgrid_from_atoms_aabb_interp_rust</code> — coarse + trilinear</h3>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dgrid_from_atoms_aabb_interp_rust(</span>
+<section id="dgrid_from_atoms_rtree_interp_rust-coarse-trilinear" class="level3">
+<h3 class="anchored" data-anchor-id="dgrid_from_atoms_rtree_interp_rust-coarse-trilinear">3. <code>dgrid_from_atoms_rtree_interp_rust</code> — coarse + trilinear</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dgrid_from_atoms_rtree_interp_rust(</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    ase_atoms, spacing, coarse_factor<span class="op">=</span><span class="dv">2</span>, radii<span class="op">=</span><span class="va">None</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>,</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <table class="caption-top table">
@@ -620,7 +620,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>coarse_factor</code></td>
 <td><code>int</code></td>
 <td><code>2</code></td>
-<td>Coarsening factor for the AABB sampling grid (must be &gt; 1)</td>
+<td>Coarsening factor for the coarse sampling grid (must be &gt; 1)</td>
 </tr>
 <tr class="even">
 <td><code>radii</code></td>
@@ -632,13 +632,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td><code>n_neighbors</code></td>
 <td><code>int</code></td>
 <td><code>10</code></td>
-<td>AABB neighbor count</td>
+<td>R-tree neighbor count</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Returns:</strong> <code>np.ndarray</code> (float32) of shape <code>(nx, ny, nz)</code> matching the <em>fine</em> <code>spacing</code>.</p>
-<p><strong>Strategy:</strong> Computes the AABB distance grid on a <strong>coarse</strong> grid (spacing × <code>coarse_factor</code>), then trilinearly interpolates back to the fine grid. Reduces compute by <code>coarse_factor³</code> (default 8×) and <em>also</em> acts as a mild low-pass filter. The grid shape is identical to the brute-force result, so downstream code is unchanged.</p>
-<p><strong>Use when:</strong> systems so large that even the AABB Rust path is too slow, <em>and</em> you can tolerate a slightly smoother distance field (mild trilinear averaging of nearby values). Good for HT screens where you want a ballpark PSD, less ideal for resolving sub-Å features like pore-limiting windows. Increase <code>coarse_factor</code> to 3 or 4 for very large cells; decrease toward 1 (in practice, use the plain AABB method) when you need sharper windows.</p>
+<p><strong>Strategy:</strong> Computes the R-tree distance grid on a <strong>coarse</strong> grid (spacing × <code>coarse_factor</code>), then trilinearly interpolates back to the fine grid. Reduces compute by <code>coarse_factor³</code> (default 8×) and <em>also</em> acts as a mild low-pass filter. The grid shape is identical to the brute-force result, so downstream code is unchanged.</p>
+<p><strong>Use when:</strong> systems so large that even the R-tree Rust path is too slow, <em>and</em> you can tolerate a slightly smoother distance field (mild trilinear averaging of nearby values). Good for HT screens where you want a ballpark PSD, less ideal for resolving sub-Å features like pore-limiting windows. Increase <code>coarse_factor</code> to 3 or 4 for very large cells; decrease toward 1 (in practice, use the plain R-tree method) when you need sharper windows.</p>
 </section>
 <section id="dgrid_from_atoms_cpu-freud-dask-python" class="level3">
 <h3 class="anchored" data-anchor-id="dgrid_from_atoms_cpu-freud-dask-python">4. <code>dgrid_from_atoms_cpu</code> — freud + Dask, Python</h3>
@@ -716,8 +716,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     A[System: ASE Atoms + spacing] --&gt; B{Atoms × grid voxels&lt;br/&gt;fits in RAM&lt;br/&gt;and runtime OK?}
     B -- Yes --&gt; C[rust_exact&lt;br/&gt;dgrid_from_atoms_rust]
     B -- No, OOM or too slow --&gt; D{Is mild smoothing&lt;br/&gt;of the dgrid OK?}
-    D -- Yes --&gt; E[rust_aabb_interp&lt;br/&gt;dgrid_from_atoms_aabb_interp_rust]
-    D -- No, need exact --&gt; F[rust_aabb&lt;br/&gt;dgrid_from_atoms_aabb_rust]
+    D -- Yes --&gt; E[rust_rtree_interp&lt;br/&gt;dgrid_from_atoms_rtree_interp_rust]
+    D -- No, need exact --&gt; F[rust_rtree&lt;br/&gt;dgrid_from_atoms_rtree_rust]
     A --&gt; G[Need Python-level&lt;br/&gt;introspection?]
     G -- Yes --&gt; H[cpu / Dask&lt;br/&gt;dgrid_from_atoms_cpu]
     G -- No --&gt; C
@@ -746,12 +746,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="even">
 <td>5 × 10⁷ to 5 × 10⁸ (large)</td>
-<td><code>dgrid_from_atoms_aabb_rust</code></td>
-<td>AABB tree cuts memory; same accuracy as brute force</td>
+<td><code>dgrid_from_atoms_rtree_rust</code></td>
+<td>R-tree cuts memory; same accuracy as brute force</td>
 </tr>
 <tr class="odd">
 <td>&gt; 5 × 10⁸ (very large, HT screens)</td>
-<td><code>dgrid_from_atoms_aabb_interp_rust</code> with <code>coarse_factor=2</code> or <code>3</code></td>
+<td><code>dgrid_from_atoms_rtree_interp_rust</code> with <code>coarse_factor=2</code> or <code>3</code></td>
 <td>8–27× compute savings; smooths fine features</td>
 </tr>
 <tr class="even">
@@ -761,21 +761,21 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>These are rough numbers — the actual crossover depends on cell shape, number of periodic images the AABB has to handle, and how much RAM you have. The auto-AABB policy in the interactive app uses a similar memory budget to switch.</p>
+<p>These are rough numbers — the actual crossover depends on cell shape, number of periodic images the R-tree has to handle, and how much RAM you have. The auto-R-tree policy in the interactive app uses a similar memory budget to switch.</p>
 </section>
 </section>
-<section id="auto-aabb-policy-interactive-app" class="level2">
-<h2 class="anchored" data-anchor-id="auto-aabb-policy-interactive-app">Auto-AABB policy (interactive app)</h2>
+<section id="auto-r-tree-policy-interactive-app" class="level2">
+<h2 class="anchored" data-anchor-id="auto-r-tree-policy-interactive-app">Auto-R-tree policy (interactive app)</h2>
 <p>The Streamlit app (<code>mofography_dash</code> / hosted demo) does <strong>not</strong> expose the distance-grid method as a user knob by default. Instead it runs a two-step policy:</p>
 <ol type="1">
 <li><strong>Estimate</strong> the float32 memory cost of the brute-force grid: <code>4 × nx × ny × nz</code> bytes.</li>
-<li><strong>If</strong> that estimate exceeds the configured RAM budget (default: ~512 MB), it auto-switches to <code>dgrid_from_atoms_aabb_rust</code> with <code>n_neighbors=10</code> (or to <code>dgrid_from_atoms_aabb_interp_rust</code> with <code>coarse_factor=2</code> for very large systems). A short status line in the UI tells you which backend was used.</li>
+<li><strong>If</strong> that estimate exceeds the configured RAM budget (default: ~512 MB), it auto-switches to <code>dgrid_from_atoms_rtree_rust</code> with <code>n_neighbors=10</code> (or to <code>dgrid_from_atoms_rtree_interp_rust</code> with <code>coarse_factor=2</code> for very large systems). A short status line in the UI tells you which backend was used.</li>
 </ol>
-<p>This means the app “just works” for both IRMOF-1 and a 100-atom × 200-Å supercell, but it also means you should <em>check the UI output</em> before running a 1000-frame batch — silently hitting the AABB path on a system that needs brute-force precision can change window diameters by a few percent. The notebook and CLI surfaces do <strong>not</strong> auto-switch; you choose the backend explicitly.</p>
+<p>This means the app “just works” for both IRMOF-1 and a 100-atom × 200-Å supercell, but it also means you should <em>check the UI output</em> before running a 1000-frame batch — silently hitting the R-tree path on a system that needs brute-force precision can change window diameters by a few percent. The notebook and CLI surfaces do <strong>not</strong> auto-switch; you choose the backend explicitly.</p>
 </section>
 <section id="setup" class="level2">
 <h2 class="anchored" data-anchor-id="setup">Setup</h2>
-<div id="26a0ee33" class="cell" data-execution_count="2">
+<div id="7d1ec4ee" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> mofography <span class="im">as</span> mgr</span>
@@ -794,7 +794,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="method-1-dgrid_from_atoms_rust-default" class="level2">
 <h2 class="anchored" data-anchor-id="method-1-dgrid_from_atoms_rust-default">Method 1: <code>dgrid_from_atoms_rust</code> (default)</h2>
-<div id="1fdabd93" class="cell" data-execution_count="3">
+<div id="5c485f13" class="cell" data-execution_count="2">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
@@ -805,51 +805,51 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"time=</span><span class="sc">{</span>t_exact<span class="op">*</span><span class="dv">1000</span><span class="sc">:.0f}</span><span class="ss"> ms"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>rust_exact:    shape=(52, 52, 52), min=-1.70, max=7.54, time=48 ms</code></pre>
+<pre><code>rust_exact:    shape=(52, 52, 52), min=-1.98, max=7.54, time=853 ms</code></pre>
 </div>
 </div>
 <p><strong>Pros:</strong> exact MIC for all cell types, thread-parallel, no accuracy trade-off. <strong>Cons:</strong> O(N_atoms × N_grid) — memory scales with grid size.</p>
 </section>
-<section id="method-2-dgrid_from_atoms_aabb_rust-memory-efficient" class="level2">
-<h2 class="anchored" data-anchor-id="method-2-dgrid_from_atoms_aabb_rust-memory-efficient">Method 2: <code>dgrid_from_atoms_aabb_rust</code> (memory-efficient)</h2>
-<div id="caa6e1df" class="cell" data-execution_count="4">
+<section id="method-2-dgrid_from_atoms_rtree_rust-memory-efficient" class="level2">
+<h2 class="anchored" data-anchor-id="method-2-dgrid_from_atoms_rtree_rust-memory-efficient">Method 2: <code>dgrid_from_atoms_rtree_rust</code> (memory-efficient)</h2>
+<div id="d18e0f35" class="cell" data-execution_count="3">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>dgrid_aabb <span class="op">=</span> mgr.dgrid_from_atoms_aabb_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>)</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>t_aabb <span class="op">=</span> time.perf_counter() <span class="op">-</span> t0</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"rust_aabb:     shape=</span><span class="sc">{</span>dgrid_aabb<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, "</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"min=</span><span class="sc">{</span>dgrid_aabb<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss">, max=</span><span class="sc">{</span>dgrid_aabb<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">, "</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"time=</span><span class="sc">{</span>t_aabb<span class="op">*</span><span class="dv">1000</span><span class="sc">:.0f}</span><span class="ss"> ms"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>dgrid_rtree <span class="op">=</span> mgr.dgrid_from_atoms_rtree_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>t_rtree <span class="op">=</span> time.perf_counter() <span class="op">-</span> t0</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"rust_rtree:     shape=</span><span class="sc">{</span>dgrid_rtree<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"min=</span><span class="sc">{</span>dgrid_rtree<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss">, max=</span><span class="sc">{</span>dgrid_rtree<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">, "</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"time=</span><span class="sc">{</span>t_rtree<span class="op">*</span><span class="dv">1000</span><span class="sc">:.0f}</span><span class="ss"> ms"</span>)</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Agreement with exact method</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |dgrid_exact - dgrid_aabb| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(dgrid_exact <span class="op">-</span> dgrid_aabb)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |dgrid_exact - dgrid_rtree| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(dgrid_exact <span class="op">-</span> dgrid_rtree)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>rust_aabb:     shape=(52, 52, 52), min=-1.70, max=7.54, time=36 ms
-max |dgrid_exact - dgrid_aabb| = 0.000e+00</code></pre>
+<pre><code>rust_rtree:     shape=(52, 52, 52), min=-1.98, max=7.54, time=265 ms
+max |dgrid_exact - dgrid_rtree| = 0.000e+00</code></pre>
 </div>
 </div>
-<p>Uses a Rust AABB tree to find nearby atoms for each grid point. <code>n_neighbors</code> controls the search radius — higher = more accurate but slower. For typical MOFs, <code>n_neighbors=10</code> agrees with the exact method to ~1e-3 Å. If you see a few-voxel disagreement near a wall, raise <code>n_neighbors</code> to 16 or 20.</p>
+<p>Uses a Rust R-tree to find nearby atoms for each grid point. <code>n_neighbors</code> controls the search radius — higher = more accurate but slower. For typical MOFs, <code>n_neighbors=10</code> agrees with the exact method to ~1e-3 Å. If you see a few-voxel disagreement near a wall, raise <code>n_neighbors</code> to 16 or 20.</p>
 </section>
-<section id="method-3-dgrid_from_atoms_aabb_interp_rust-very-large-systems" class="level2">
-<h2 class="anchored" data-anchor-id="method-3-dgrid_from_atoms_aabb_interp_rust-very-large-systems">Method 3: <code>dgrid_from_atoms_aabb_interp_rust</code> (very large systems)</h2>
-<div id="0c6a3d9f" class="cell" data-execution_count="5">
+<section id="method-3-dgrid_from_atoms_rtree_interp_rust-very-large-systems" class="level2">
+<h2 class="anchored" data-anchor-id="method-3-dgrid_from_atoms_rtree_interp_rust-very-large-systems">Method 3: <code>dgrid_from_atoms_rtree_interp_rust</code> (very large systems)</h2>
+<div id="f8e68688" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>dgrid_interp <span class="op">=</span> mgr.dgrid_from_atoms_aabb_interp_rust(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>dgrid_interp <span class="op">=</span> mgr.dgrid_from_atoms_rtree_interp_rust(</span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, coarse_factor<span class="op">=</span><span class="dv">2</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>,</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>t_interp <span class="op">=</span> time.perf_counter() <span class="op">-</span> t0</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"rust_aabb+int: shape=</span><span class="sc">{</span>dgrid_interp<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"rust_rtree+int: shape=</span><span class="sc">{</span>dgrid_interp<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, "</span></span>
 <span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"min=</span><span class="sc">{</span>dgrid_interp<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.2f}</span><span class="ss">, max=</span><span class="sc">{</span>dgrid_interp<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.2f}</span><span class="ss">, "</span></span>
 <span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"time=</span><span class="sc">{</span>t_interp<span class="op">*</span><span class="dv">1000</span><span class="sc">:.0f}</span><span class="ss"> ms"</span>)</span>
 <span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |dgrid_exact - dgrid_interp| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(dgrid_exact <span class="op">-</span> dgrid_interp)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>rust_aabb+int: shape=(52, 52, 52), min=-1.26, max=7.54, time=8 ms
+<pre><code>rust_rtree+int: shape=(52, 52, 52), min=-1.33, max=7.54, time=122 ms
 max |dgrid_exact - dgrid_interp| = 8.061e-01</code></pre>
 </div>
 </div>
@@ -857,7 +857,7 @@ max |dgrid_exact - dgrid_interp| = 8.061e-01</code></pre>
 </section>
 <section id="method-4-dgrid_from_atoms_cpu-legacy-python" class="level2">
 <h2 class="anchored" data-anchor-id="method-4-dgrid_from_atoms_cpu-legacy-python">Method 4: <code>dgrid_from_atoms_cpu</code> (legacy / Python)</h2>
-<div id="5b855c78" class="cell" data-execution_count="6">
+<div id="5b179d8a" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>t0 <span class="op">=</span> time.perf_counter()</span>
@@ -871,21 +871,21 @@ max |dgrid_exact - dgrid_interp| = 8.061e-01</code></pre>
 <span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"max |dgrid_exact - dgrid_cpu| = </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">abs</span>(dgrid_exact <span class="op">-</span> dgrid_cpu)<span class="sc">.</span><span class="bu">max</span>()<span class="sc">:.3e}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code>cpu/dask:      shape=(52, 52, 52), min=-1.98, max=7.54, time=1033 ms
-max |dgrid_exact - dgrid_cpu| = 2.800e-01</code></pre>
+<pre><code>cpu/dask:      shape=(52, 52, 52), min=-1.98, max=7.54, time=17820 ms
+max |dgrid_exact - dgrid_cpu| = 2.694e-06</code></pre>
 </div>
 </div>
 <p>5–20× slower than the Rust path on a single thread, but the Dask graph is composable: pass <code>precompute=False</code> to get a lazy array and chain downstream reductions. This is the right entry point if you need to plug <code>dgrid</code> into an existing Dask pipeline.</p>
 </section>
 <section id="side-by-side-timing" class="level2">
 <h2 class="anchored" data-anchor-id="side-by-side-timing">Side-by-side timing</h2>
-<div id="edb7c572" class="cell" data-execution_count="7">
+<div id="98a34f29" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>methods <span class="op">=</span> {</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rust_exact"</span>:     mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>),</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rust_aabb"</span>:      mgr.dgrid_from_atoms_aabb_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>),</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rust_aabb+int"</span>:  mgr.dgrid_from_atoms_aabb_interp_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, coarse_factor<span class="op">=</span><span class="dv">2</span>),</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rust_rtree"</span>:      mgr.dgrid_from_atoms_rtree_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, n_neighbors<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rust_rtree+int"</span>:  mgr.dgrid_from_atoms_rtree_interp_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, coarse_factor<span class="op">=</span><span class="dv">2</span>),</span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"cpu/dask"</span>:       mgr.dgrid_from_atoms_cpu(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>, block_size<span class="op">=</span><span class="dv">50000</span>),</span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>}</span>
 <span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>ref <span class="op">=</span> methods[<span class="st">"rust_exact"</span>]</span>
@@ -896,10 +896,10 @@ max |dgrid_exact - dgrid_cpu| = 2.800e-01</code></pre>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>method              shape               min      max  max|diff|
-rust_exact          (52, 52, 52)      -1.70     7.54  0.000e+00
-rust_aabb           (52, 52, 52)      -1.70     7.54  0.000e+00
-rust_aabb+int       (52, 52, 52)      -1.26     7.54  8.061e-01
-cpu/dask            (52, 52, 52)      -1.98     7.54  2.800e-01</code></pre>
+rust_exact          (52, 52, 52)      -1.98     7.54  0.000e+00
+rust_rtree          (52, 52, 52)      -1.98     7.54  0.000e+00
+rust_rtree+int      (52, 52, 52)      -1.33     7.54  8.061e-01
+cpu/dask            (52, 52, 52)      -1.98     7.54  2.694e-06</code></pre>
 </div>
 </div>
 </section>
@@ -914,7 +914,7 @@ cpu/dask            (52, 52, 52)      -1.98     7.54  2.800e-01</code></pre>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>dy <span class="op">=</span> dy <span class="op">-</span> cell[<span class="dv">1</span>, <span class="dv">1</span>] <span class="op">*</span> NINT(dy <span class="op">/</span> cell[<span class="dv">1</span>, <span class="dv">1</span>])</span>
 <span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>dz <span class="op">=</span> dz <span class="op">-</span> cell[<span class="dv">2</span>, <span class="dv">2</span>] <span class="op">*</span> NINT(dz <span class="op">/</span> cell[<span class="dv">2</span>, <span class="dv">2</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>This is <strong>only correct for orthogonal cells</strong> (cubic, tetragonal, orthorhombic). On a monoclinic or triclinic cell — which includes most real MOFs — the per-axis NINT picks the wrong image for some atom–grid pairs, and the distance grid develops systematic stripes near the cell walls. The bug is silent: the function returns without warning and the dgrid <em>looks</em> plausible until you compare it to the exact result.</p>
-<p><strong>Use the Rust backend (<code>dgrid_from_atoms_rust</code>) instead.</strong> Its MIC path uses a 7-image Wassenaar construction on skewed cells, which is correct for all cell types. The CPU/Dask method (<code>dgrid_from_atoms_cpu</code>, <em>without</em> the <code>_no_aabb</code> suffix) is also correct because it routes through freud’s AABB query, which uses the proper box geometry.</p>
+<p><strong>Use the Rust backend (<code>dgrid_from_atoms_rust</code>) instead.</strong> Its MIC path uses a 7-image rule on skewed cells plus an exact 27-image refinement of the voxels it cannot certify, so it is correct for all cell types. The CPU/Dask method (<code>dgrid_from_atoms_cpu</code>, <em>without</em> the <code>_no_aabb</code> suffix) is also correct because it routes through freud’s AABB query, which uses the proper box geometry.</p>
 <p>If you see <code>dgrid_from_atoms_gpu</code> or <code>dgrid_from_atoms_cpu_no_aabb</code> in legacy code, replace the call with:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Replace dgrid_from_atoms_gpu(...)</span></span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>dgrid <span class="op">=</span> mgr.dgrid_from_atoms_rust(atoms, spacing<span class="op">=</span><span class="fl">0.5</span>)</span>
@@ -954,11 +954,11 @@ cpu/dask            (52, 52, 52)      -1.98     7.54  2.800e-01</code></pre>
 <td>all</td>
 <td><code>None</code></td>
 <td>—</td>
-<td>Override per-atom VDW radii (Å). <code>None</code> → Bondi (1964) + Mendeleev fill.</td>
+<td>Override per-atom VDW radii (Å). <code>None</code> → Bondi (1964) with CRC fallback.</td>
 </tr>
 <tr class="odd">
 <td><code>n_neighbors</code></td>
-<td>AABB, interp, CPU</td>
+<td>R-tree, interp, CPU</td>
 <td><code>10</code></td>
 <td>4 – 20</td>
 <td>Number of nearest atoms queried per voxel.</td>
@@ -993,14 +993,14 @@ cpu/dask            (52, 52, 52)      -1.98     7.54  2.800e-01</code></pre>
 </tr>
 </tbody>
 </table>
-<p><strong>Tip:</strong> Start with <code>dgrid_from_atoms_rust(atoms, spacing=0.5)</code> and only switch to AABB or interp when you hit a memory or runtime wall.</p>
+<p><strong>Tip:</strong> Start with <code>dgrid_from_atoms_rust(atoms, spacing=0.5)</code> and only switch to the R-tree or interp backend when you hit a memory or runtime wall.</p>
 </section>
 <section id="quick-decision-recap" class="level2">
 <h2 class="anchored" data-anchor-id="quick-decision-recap">Quick decision recap</h2>
 <ul>
 <li><strong>Default → <code>dgrid_from_atoms_rust(atoms, spacing=0.5)</code></strong> — exact MIC, correct for all cell types.</li>
-<li><strong>OOM on big cell → <code>dgrid_from_atoms_aabb_rust(atoms, spacing=0.5, n_neighbors=10)</code></strong> — R-tree, same accuracy, less RAM.</li>
-<li><strong>HT screen / very large system → <code>dgrid_from_atoms_aabb_interp_rust(atoms, spacing=0.5, coarse_factor=2)</code></strong> — 8× faster, mild smoothing.</li>
+<li><strong>OOM on big cell → <code>dgrid_from_atoms_rtree_rust(atoms, spacing=0.5, n_neighbors=10)</code></strong> — R-tree, same accuracy, less RAM.</li>
+<li><strong>HT screen / very large system → <code>dgrid_from_atoms_rtree_interp_rust(atoms, spacing=0.5, coarse_factor=2)</code></strong> — 8× faster, mild smoothing.</li>
 <li><strong>Python/Dask composition → <code>dgrid_from_atoms_cpu(atoms, spacing=0.5, block_size=50000)</code></strong> — slowest, but lazy-friendly.</li>
 <li><strong>NEVER → <code>dgrid_from_atoms_gpu</code>, <code>dgrid_from_atoms_cpu_no_aabb</code></strong> — broken on skewed cells.</li>
 </ul>
@@ -1009,17 +1009,17 @@ cpu/dask            (52, 52, 52)      -1.98     7.54  2.800e-01</code></pre>
 <h2 class="anchored" data-anchor-id="next-steps">Next steps</h2>
 <ul>
 <li><a href="./distance_grid.html">Distance Grid tutorial</a> — basic usage, spacing tradeoffs, visualization.</li>
-<li><a href="./benchmark_rust_aabb_dgrid.html">Benchmark: Rust AABB dgrid</a> — performance numbers across methods.</li>
+<li><a href="benchmark_rust_rtree_dgrid.md">Benchmark: Rust R-tree dgrid</a> — performance numbers across methods.</li>
 <li><a href="./region_segmentation.html">Region Segmentation</a> — what happens after the distance grid.</li>
-<li><a href="applying_pbc.qmd">Appyling Periodic Boundary Conditions</a> — PBC group structure on top of the segmentation.</li>
+<li><a href="./pbc_considerations.html">Appyling Periodic Boundary Conditions</a> — PBC group structure on top of the segmentation.</li>
 </ul>
 </section>
 <section id="related-documentation" class="level2">
 <h2 class="anchored" data-anchor-id="related-documentation">Related documentation</h2>
 <ul>
 <li><code>mofography.rust_fun.dgrid_from_atoms_rust</code></li>
-<li><code>mofography.rust_fun.dgrid_from_atoms_aabb_rust</code></li>
-<li><code>mofography.rust_fun.dgrid_from_atoms_aabb_interp_rust</code></li>
+<li><code>mofography.rust_fun.dgrid_from_atoms_rtree_rust</code></li>
+<li><code>mofography.rust_fun.dgrid_from_atoms_rtree_interp_rust</code></li>
 <li><code>mofography.compute.dgrid_from_atoms_cpu</code> (active, correct)</li>
 <li><code>mofography.compute.dgrid_from_atoms_gpu</code> (broken on skewed cells — do not use)</li>
 <li><code>mofography.compute.dgrid_from_atoms_cpu_no_aabb</code> (broken on skewed cells — do not use)</li>
